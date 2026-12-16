@@ -308,8 +308,13 @@
 }
 
 .ai-chat-shell {
-  height: calc(100dvh - 10.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  min-height: 26rem;
+  height: calc(var(--vvh, 100dvh) - 10.25rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  min-height: 20rem;
+}
+
+html[data-keyboard-open='true'] .ai-chat-shell {
+  height: calc(var(--vvh, 100dvh) - 5.1rem - env(safe-area-inset-top, 0px));
+  min-height: 12rem;
 }
 
 .no-scrollbar::-webkit-scrollbar {

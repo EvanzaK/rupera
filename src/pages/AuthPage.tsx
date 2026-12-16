@@ -4,7 +4,7 @@ import { ArrowLeft, Download, Eye, EyeOff, Lock, Mail, User as UserIcon } from '
 import { useCashly } from '../context/CashlyContext'
 import { CashlyLeafBadge } from '../components/BrandMark'
 import { usePwaInstall } from '../lib/pwaInstall'
-import { SHEET_SPRING, SMOOTH_EASE, TAP_ICON, TAP_SUBTLE } from '../lib/motion'
+import { SMOOTH_EASE, TAP_ICON, TAP_SUBTLE } from '../lib/motion'
 
 type AuthStep = 'onboarding' | 'login' | 'register' | 'forgot'
 
@@ -148,9 +148,7 @@ export const AuthPage: React.FC = () => {
   return (
     <main className="min-h-[100dvh] w-full bg-[#013A31] sm:bg-[#022620] sm:flex sm:items-center sm:justify-center sm:py-6 sm:px-4">
       <div
-        className={`relative w-full min-h-[100dvh] sm:min-h-[820px] sm:max-h-[900px] sm:max-w-[420px] sm:rounded-[38px] sm:shadow-[0_24px_70px_rgba(0,14,12,0.55)] overflow-hidden flex flex-col transition-colors duration-300 ${
-          isOnboarding ? 'bg-[#013A31]' : 'bg-[#F9F8F3]'
-        }`}
+        className="relative w-full min-h-[100dvh] sm:min-h-[820px] sm:max-h-[900px] sm:max-w-[420px] sm:rounded-[38px] sm:shadow-[0_24px_70px_rgba(0,14,12,0.55)] overflow-hidden flex flex-col bg-[#013A31]"
       >
         {/* Shared warm lifestyle hero photo header */}
         <div
@@ -207,19 +205,20 @@ export const AuthPage: React.FC = () => {
           </AnimatePresence>
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          {isOnboarding ? (
-            <motion.section
-              key="onboarding"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={SMOOTH_EASE}
-              className="relative z-10 flex-1 flex flex-col justify-between bg-gradient-to-b from-[#013D33] to-[#013A31] px-6 pt-3 text-center"
-              style={{
-                paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 28px)',
-              }}
-            >
+        <div className="relative flex-1 flex flex-col bg-[#013A31]">
+          <AnimatePresence initial={false} mode="popLayout">
+            {isOnboarding ? (
+              <motion.section
+                key="onboarding"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
+                transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                className="relative z-10 flex-1 flex flex-col justify-between bg-gradient-to-b from-[#013D33] to-[#013A31] px-6 pt-3 text-center"
+                style={{
+                  paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 28px)',
+                }}
+              >
               <div className="pt-2">
                 <h1 className="font-heading text-[30px] leading-[1.22] font-bold tracking-[-0.02em] text-white">
                   Lebih tenang
@@ -276,39 +275,40 @@ export const AuthPage: React.FC = () => {
                 )}
               </div>
             </motion.section>
-          ) : (
-            <motion.section
-              key={passwordRecovery ? 'recovery' : activeStep}
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 18 }}
-              transition={SHEET_SPRING}
-              className="relative z-10 -mt-7 flex-1 rounded-t-[30px] bg-[#F9F8F3] px-6 pt-0 shadow-[0_-10px_28px_rgba(1,36,30,0.16)] flex flex-col"
-              style={{
-                paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 28px)',
-              }}
-            >
-              {/* Floating official Rupera C3 Logo (no white outer border) */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.88 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={SHEET_SPRING}
-                className="-mt-[32px] mb-4 flex justify-center"
+            ) : (
+              <motion.section
+                key="auth-sheet"
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 28, transition: { duration: 0.16, ease: 'easeIn' } }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="relative z-20 -mt-7 flex-1 rounded-t-[30px] bg-[#F9F8F3] px-6 pt-0 shadow-[0_-10px_28px_rgba(1,36,30,0.16)] flex flex-col"
+                style={{
+                  paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 28px)',
+                }}
               >
-                <CashlyLeafBadge
-                  size="lg"
-                  className="shadow-[0_10px_24px_rgba(1,36,30,0.28)]"
-                />
-              </motion.div>
+                {/* Floating official Rupera C3 Logo (no white outer border) */}
+                <div className="-mt-[32px] mb-4 flex justify-center">
+                  <CashlyLeafBadge
+                    size="lg"
+                    className="shadow-[0_10px_24px_rgba(1,36,30,0.28)]"
+                  />
+                </div>
 
-              <header className="text-center mb-6">
-                <h1 className="font-heading text-[27px] leading-tight font-bold tracking-[-0.02em] text-[#043D32]">
-                  {sheetTitle}
-                </h1>
-                <p className="text-[14.5px] text-[#66726D] mt-2">{sheetSubtitle}</p>
-              </header>
+                <motion.div
+                  key={passwordRecovery ? 'recovery' : activeStep}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <header className="text-center mb-6">
+                    <h1 className="font-heading text-[27px] leading-tight font-bold tracking-[-0.02em] text-[#043D32]">
+                      {sheetTitle}
+                    </h1>
+                    <p className="text-[14.5px] text-[#66726D] mt-2">{sheetSubtitle}</p>
+                  </header>
 
-              <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+                  <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
                 {passwordRecovery ? (
                   <>
                     <div className="relative">
@@ -552,9 +552,11 @@ export const AuthPage: React.FC = () => {
                   </p>
                 </div>
               )}
+              </motion.div>
             </motion.section>
-          )}
-        </AnimatePresence>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </main>
   )

@@ -580,8 +580,8 @@ export const AIAssistantPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Interactive Welcome Stage OR Active Conversation */}
-      <div className="flex-1 overflow-y-auto space-y-3 pr-0.5 pb-3">
+      {/* Interactive Welcome Stage OR Active Conversation (clean, zero inner scrollbar) */}
+      <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 pb-3">
         {!hasUserMessages ? (
           <div className="flex flex-col items-center pt-1 pb-2">
             {/* Authentic 3D Liquid Glass Robot Mascot from repov3.figcraft */}
@@ -720,10 +720,10 @@ export const AIAssistantPage: React.FC = () => {
         <div ref={bottomRef} />
       </div>
 
-      {/* Rounded Pill Chat Composer matching 08 - Cashly AI v2 */}
+      {/* Rounded Pill Chat Composer matching 08 - Cashly AI v2 (16px mobile text prevents iOS auto-zoom) */}
       <form
         onSubmit={handleSend}
-        className="bg-white rounded-full p-1.5 pl-2 border border-[#E2E8F0] shadow-card flex items-center gap-1.5"
+        className="shrink-0 bg-white rounded-full p-1.5 pl-2 border border-[#E2E8F0] shadow-card flex items-center gap-1.5"
       >
         <button
           type="button"
@@ -742,8 +742,14 @@ export const AIAssistantPage: React.FC = () => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onFocus={() => {
+            window.setTimeout(() => {
+              window.scrollTo(0, 0)
+              bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+            }, 120)
+          }}
           placeholder="Catat, atur anggaran, atau minta saran..."
-          className="flex-1 min-w-0 min-h-[42px] text-sm bg-transparent text-cashly-ink placeholder:text-[#94A3B8] focus:outline-none"
+          className="flex-1 min-w-0 min-h-[42px] text-[16px] sm:text-sm bg-transparent text-cashly-ink placeholder:text-[#94A3B8] focus:outline-none"
         />
         <button
           type="submit"
