@@ -1,30 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
-  BarChart3,
-  Bell,
-  Calendar,
   ChevronRight,
   Clock,
-  CloudUpload,
   Download,
-  FileText,
-  Info,
-  KeyRound,
-  LayoutGrid,
   Lock,
   LogOut,
-  MessageSquare,
-  MessageSquarePlus,
   Plus,
-  RotateCcw,
-  Shield,
-  ShieldAlert,
-  Smartphone,
   Trash2,
   Type,
   Upload,
-  UserX,
-  Wallet as WalletIcon,
 } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
 import { RuperaBrandBadge } from '../components/BrandMark'
@@ -66,6 +50,16 @@ const TEXT_SIZE_OPTIONS: Array<{ value: TextSizeOption; label: string }> = [
   { value: 'normal', label: 'Normal' },
   { value: 'besar', label: 'Besar' },
 ]
+
+const Profile3DIcon: React.FC<{ src: string }> = ({ src }) => (
+  <img
+    src={src}
+    alt=""
+    aria-hidden="true"
+    draggable={false}
+    className="w-9 h-9 object-contain shrink-0 drop-shadow-[0_4px_8px_rgba(5,99,80,0.16)]"
+  />
+)
 
 function getDeviceInfo(): { browser: string; os: string } {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
@@ -594,8 +588,13 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Page Title */}
-      <h1 className="font-heading text-[22px] font-bold text-cashly-ink">Profil</h1>
+      {/* Page Title over Deep Emerald Cloud-Cleft top band (Exact FigCraft 14) */}
+      <div>
+        <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
+          Profil
+        </h1>
+        <p className="text-xs text-white/80 mt-0.5">Pengaturan akun dan preferensi keuangan</p>
+      </div>
 
       {/* Compact Toast Feedback */}
       {feedbackBanner && (
@@ -611,14 +610,14 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {/* Cashly v2 Clean Profile Identity Card */}
-      <section className="cashly-card p-4 flex items-center justify-between gap-3">
+      {/* Rupera v3 Glass Profile Identity Card */}
+      <section className="v3-glass-card p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#023938] to-[#08574A] text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
+          <div className="w-12 h-12 rounded-[16px] bg-gradient-to-br from-[#0E8F6E] via-[#056350] to-[#023930] border border-white/50 shadow-[0_6px_14px_rgba(5,99,80,0.25)] text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
             {initials}
           </div>
           <div className="min-w-0">
-            <div className="font-heading font-semibold text-base text-cashly-ink leading-tight truncate">
+            <div className="font-heading font-bold text-base text-cashly-ink leading-tight truncate">
               {profile.nama}
             </div>
             <div className="text-xs text-cashly-muted truncate mt-0.5">{profile.email}</div>
@@ -627,7 +626,7 @@ export const ProfilePage: React.FC = () => {
         <button
           type="button"
           onClick={() => openSheet('name')}
-          className="h-9 px-3.5 rounded-full bg-primary-100 hover:bg-primary-200/70 text-xs font-semibold text-primary-700 shrink-0 transition-colors"
+          className="h-9 px-4 rounded-full bg-[#E6F7F1] hover:bg-[#D5F3E8] border border-[#CBECE1] text-xs font-semibold text-[#045243] shrink-0 transition-colors"
         >
           Ubah
         </button>
@@ -635,22 +634,17 @@ export const ProfilePage: React.FC = () => {
 
       {/* GROUP 1: KEUANGAN */}
       <section className="space-y-1.5">
-        <h2 className="px-1 text-[11px] font-bold tracking-wider uppercase text-cashly-muted">
+        <h2 className="px-1 text-[11px] font-bold tracking-wider uppercase text-[#065244]">
           Keuangan
         </h2>
         <div className="cashly-card divide-y divide-[#EDF2F5] overflow-hidden">
           <button
             type="button"
             onClick={() => openSheet('period')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Calendar className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-bar-stat-orb.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">Awal Periode</span>
             </span>
             <span className="flex items-center gap-1 shrink-0">
@@ -664,15 +658,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('categories')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-lainnya.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">Kategori</span>
             </span>
             <span className="flex items-center gap-1 shrink-0">
@@ -683,14 +672,9 @@ export const ProfilePage: React.FC = () => {
             </span>
           </button>
 
-          <div className="min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div className="min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-2">
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <BarChart3 className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-trend-top.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Rentang Laporan
               </span>
@@ -723,12 +707,7 @@ export const ProfilePage: React.FC = () => {
 
           <div className="min-h-[56px] px-3.5 py-2.5 flex items-center justify-between gap-3">
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-[#FFFBEB] text-[#D97706] flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <ShieldAlert className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/abi.png" />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-primary-900 truncate">
                   Peringatan Anti Boncos
@@ -774,15 +753,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('wallet')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <WalletIcon className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-tx-tx-wallet.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Dompet Default AI
               </span>
@@ -798,15 +772,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('aliases')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <MessageSquare className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/aia.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Alias &amp; Singkatan
               </span>
@@ -850,15 +819,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('notifications')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Bell className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-glass-bell.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">Notifikasi</span>
             </span>
             <span className="flex items-center gap-1 shrink-0">
@@ -869,14 +833,9 @@ export const ProfilePage: React.FC = () => {
             </span>
           </button>
 
-          <div className="min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div className="min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-2">
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Type className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-pie.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">Ukuran Teks</span>
             </span>
             <div
@@ -904,18 +863,13 @@ export const ProfilePage: React.FC = () => {
 
           <div className="min-h-[56px] px-3.5 py-2.5 flex items-center justify-between gap-3">
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Lock className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/abi.png" />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-primary-900 truncate">
                   Mode Privasi
                 </span>
                 <span className="block text-[11px] text-cashly-muted truncate">
-                  Sembunyikan nominal di Beranda, Dompet, dan Aset
+                  Sembunyikan saldo utama, dompet, dan aset
                 </span>
               </span>
             </span>
@@ -923,7 +877,7 @@ export const ProfilePage: React.FC = () => {
               type="button"
               role="switch"
               aria-checked={privacyMode}
-              aria-label="Mode Privasi sembunyikan saldo di Beranda, Dompet, dan Aset"
+              aria-label="Mode Privasi sembunyikan saldo utama, dompet, dan aset"
               onClick={togglePrivacyMode}
               className={`w-12 h-7 rounded-full p-0.5 flex items-center shrink-0 transition-colors ${
                 privacyMode ? 'bg-primary-500' : 'bg-[#CBD5E1]'
@@ -948,15 +902,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('pin')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Shield className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/abi.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Kunci Aplikasi
               </span>
@@ -972,15 +921,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('devices')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Smartphone className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-scan-struk.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Perangkat yang Login
               </span>
@@ -992,15 +936,10 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => openSheet('password')}
-              className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+              className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
             >
               <span className="flex items-center gap-3 min-w-0">
-                <span
-                  className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                  aria-hidden="true"
-                >
-                  <KeyRound className="w-4 h-4" />
-                </span>
+                <Profile3DIcon src="/v3/ri1.png" />
                 <span className="text-sm font-semibold text-primary-900 truncate">
                   Ubah Password
                 </span>
@@ -1023,15 +962,10 @@ export const ProfilePage: React.FC = () => {
               exportTransactionsCSV()
               showToast('ok', 'File CSV transaksi berhasil diunduh.')
             }}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Download className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-transfer.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Ekspor Data (CSV)
               </span>
@@ -1042,15 +976,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('import')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Upload className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-pemasukan.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">Impor Data</span>
             </span>
             <ChevronRight className="w-4 h-4 text-[#8FA0B5] shrink-0" aria-hidden="true" />
@@ -1059,15 +988,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('backup')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <CloudUpload className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/ico-bca.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Backup &amp; Pulihkan
               </span>
@@ -1078,15 +1002,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('trash')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Trash2 className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-rose-wallet.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">Tempat Sampah</span>
             </span>
             <span className="flex items-center gap-1 shrink-0">
@@ -1100,15 +1019,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('delete_account')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-red-50/60 active:bg-red-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-red-50/60 active:bg-red-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-red-50 text-cashly-expense flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <UserX className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-pengeluaran.png" />
               <span className="text-sm font-semibold text-cashly-expense truncate">Hapus Akun</span>
             </span>
             <ChevronRight className="w-4 h-4 text-[#8FA0B5] shrink-0" aria-hidden="true" />
@@ -1122,15 +1036,10 @@ export const ProfilePage: React.FC = () => {
                   clearToEmptyLocal()
                   showToast('ok', 'Data lokal dikosongkan.')
                 }}
-                className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] text-left transition-colors"
+                className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] text-left transition-colors"
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                    aria-hidden="true"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </span>
+                  <Profile3DIcon src="/v3/3d-pengeluaran.png" />
                   <span className="text-sm font-semibold text-primary-900 truncate">
                     Mulai Kosong (Lokal)
                   </span>
@@ -1143,15 +1052,10 @@ export const ProfilePage: React.FC = () => {
                   resetLocalData()
                   showToast('ok', 'Data contoh dimuat ulang.')
                 }}
-                className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] text-left transition-colors"
+                className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] text-left transition-colors"
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="w-8 h-8 rounded-[9px] bg-amber-50 text-cashly-warning flex items-center justify-center shrink-0"
-                    aria-hidden="true"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                  </span>
+                  <Profile3DIcon src="/v3/ai1.png" />
                   <span className="text-sm font-semibold text-primary-900 truncate">
                     Muat Data Contoh (Lokal)
                   </span>
@@ -1172,15 +1076,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('feedback')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <MessageSquarePlus className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-rupera-ai-mascot.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">Kirim Masukan</span>
             </span>
             <ChevronRight className="w-4 h-4 text-[#8FA0B5] shrink-0" aria-hidden="true" />
@@ -1189,15 +1088,10 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('privacy_policy')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <FileText className="w-4 h-4" />
-              </span>
+              <Profile3DIcon src="/v3/3d-target.png" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Kebijakan Privasi &amp; Syarat
               </span>
@@ -1211,15 +1105,10 @@ export const ProfilePage: React.FC = () => {
               onClick={() => {
                 promptInstall().catch(() => {})
               }}
-              className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+              className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
             >
               <span className="flex items-center gap-3 min-w-0">
-                <span
-                  className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                  aria-hidden="true"
-                >
-                  <Smartphone className="w-4 h-4" />
-                </span>
+                <Profile3DIcon src="/v3/3d-pemasukan.png" />
                 <span className="text-sm font-semibold text-primary-900 truncate">
                   Pasang Aplikasi di Layar Utama
                 </span>
@@ -1234,21 +1123,16 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openSheet('about')}
-            className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
+            className="w-full min-h-[54px] px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFD] active:bg-primary-50 text-left transition-colors"
           >
             <span className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-8 h-8 rounded-[9px] bg-primary-50 text-primary-500 flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Info className="w-4 h-4" />
-              </span>
+              <RuperaBrandBadge size="sm" />
               <span className="text-sm font-semibold text-primary-900 truncate">
                 Tentang Rupera
               </span>
             </span>
             <span className="flex items-center gap-1 shrink-0">
-              <span className="font-num text-xs font-semibold text-primary-700">v2.0</span>
+              <span className="font-num text-xs font-semibold text-primary-700">v3.0</span>
               <ChevronRight className="w-4 h-4 text-[#8FA0B5]" aria-hidden="true" />
             </span>
           </button>

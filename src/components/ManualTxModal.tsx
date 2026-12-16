@@ -169,10 +169,10 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
   return (
     <Modal
       open={open}
-      title={tipe === 'transfer' ? 'Transfer Antar Dompet' : 'Catat Transaksi Manual'}
+      title={tipe === 'transfer' ? 'Transfer Antar Dompet' : 'Catat Transaksi'}
       onClose={onClose}
     >
-      <div className="grid grid-cols-3 gap-1.5 bg-cashly-bg p-1 rounded-xl border border-cashly-border mb-4">
+      <div className="grid grid-cols-3 gap-1 bg-[#ECF5F1] p-1 rounded-[13px] mb-4">
         {(['keluar', 'masuk', 'transfer'] as TransactionType[]).map((t) => (
           <button
             key={t}
@@ -181,14 +181,10 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
               setTipe(t)
               setErrorMsg('')
             }}
-            className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[38px] rounded-[10px] text-[12.5px] transition-all ${
               tipe === t
-                ? t === 'keluar'
-                  ? 'bg-white text-cashly-expense border border-cashly-border'
-                  : t === 'masuk'
-                    ? 'bg-white text-cashly-income border border-cashly-border'
-                    : 'bg-white text-primary-500 border border-cashly-border'
-                : 'text-cashly-muted hover:text-primary-900'
+                ? 'bg-white text-[#0F1B24] font-bold shadow-[0_2px_6px_rgba(3,71,56,0.08)]'
+                : 'text-[#64748B] font-medium hover:text-[#0F1B24]'
             }`}
           >
             {t === 'keluar' ? 'Pengeluaran' : t === 'masuk' ? 'Pemasukan' : 'Transfer'}
@@ -216,7 +212,7 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
                 const digits = e.target.value.replace(/\D/g, '')
                 setNominal(digits ? new Intl.NumberFormat('id-ID').format(Number(digits)) : '')
               }}
-              className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl border border-cashly-border bg-cashly-bg font-num text-xl font-bold text-primary-900 focus:border-primary-500 focus:bg-white"
+              className="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-[13px] border border-[#CBDED7] bg-white font-num text-xl font-bold text-[#0F1B24] focus:border-[#057A5C]"
             />
           </div>
         </div>
@@ -233,7 +229,7 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
             }
             value={judul}
             onChange={(e) => setJudul(e.target.value)}
-            className="w-full h-[44px] px-3.5 rounded-xl border border-cashly-border bg-cashly-bg text-sm focus:border-primary-500 focus:bg-white"
+            className="w-full h-[44px] px-3.5 rounded-[13px] border border-[#D6E7E0] bg-white text-sm text-[#0F1B24] focus:border-[#057A5C]"
           />
         </div>
 
@@ -350,7 +346,7 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
             placeholder="Detail opsional"
             value={catatan}
             onChange={(e) => setCatatan(e.target.value)}
-            className="w-full h-[44px] px-3.5 rounded-xl border border-cashly-border bg-cashly-bg text-sm focus:border-primary-500 focus:bg-white"
+            className="w-full h-[44px] px-3.5 rounded-[13px] border border-[#D6E7E0] bg-white text-sm text-[#0F1B24] focus:border-[#057A5C]"
           />
         </div>
 
@@ -365,13 +361,17 @@ export const ManualTxModal: React.FC<ManualTxModalProps> = ({
         <button
           type="submit"
           disabled={saving}
-          className="w-full min-h-[48px] rounded-[14px] emerald-cta text-white font-heading font-semibold text-sm transition-all disabled:opacity-50"
+          className="w-full min-h-[48px] rounded-[15px] v3-btn-emerald text-white font-heading font-semibold text-sm transition-all disabled:opacity-50"
         >
           {saving
             ? 'Menyimpan...'
             : antiBoncosWarnings.length > 0
               ? 'Tetap Simpan Transaksi'
-              : 'Simpan Transaksi'}
+              : tipe === 'keluar'
+                ? 'Simpan Pengeluaran'
+                : tipe === 'masuk'
+                  ? 'Simpan Pemasukan'
+                  : 'Simpan Transfer'}
         </button>
       </form>
     </Modal>

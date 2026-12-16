@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Calendar, CheckCircle2, Plus, Trash2, Wallet as WalletIcon } from 'lucide-react'
+import { Calendar, CheckCircle2, Plus, Trash2 } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
 import {
   formatDateReadable,
@@ -11,6 +11,7 @@ import {
 import { DebtItem } from '../types'
 import { Modal } from '../components/Modal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { MotionOrbButton, MotionSegmentedTabs, V3Icon3D } from '../components/MotionPrimitives'
 
 export const DebtsPage: React.FC = () => {
   const { debts, wallets, profile, addDebt, payDebt, deleteDebt } = useCashly()
@@ -94,76 +95,45 @@ export const DebtsPage: React.FC = () => {
     <div className="space-y-5 pb-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink">Utang &amp; Piutang</h1>
-          <p className="text-xs text-cashly-muted mt-0.5">
+          <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
+            Utang &amp; Piutang
+          </h1>
+          <p className="text-xs text-white/80 mt-0.5">
             Pembayaran cicilan otomatis tercatat ke daftar transaksi
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="w-10 h-10 rounded-full emerald-fab text-white flex items-center justify-center transition-transform hover:scale-105 shrink-0"
-          aria-label={`Tambah ${tab}`}
-        >
+        <MotionOrbButton onClick={() => setModalOpen(true)} ariaLabel={`Tambah ${tab}`}>
           <Plus className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
-        </button>
+        </MotionOrbButton>
       </div>
 
-      {/* Segmented Pill Tabs matching 11 - Utang & Piutang v2 */}
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => setTab('utang')}
-          className={`h-10 rounded-full text-xs font-semibold transition-colors ${
-            tab === 'utang'
-              ? 'bg-primary-900 text-white shadow-sm'
-              : 'bg-[#F1F5F9] text-cashly-muted hover:text-cashly-ink'
-          }`}
-        >
-          Utang
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('piutang')}
-          className={`h-10 rounded-full text-xs font-semibold transition-colors ${
-            tab === 'piutang'
-              ? 'bg-primary-900 text-white shadow-sm'
-              : 'bg-[#F1F5F9] text-cashly-muted hover:text-cashly-ink'
-          }`}
-        >
-          Piutang
-        </button>
-      </div>
+      {/* Motion layoutId Segmented Pill Tabs matching FigCraft 07 */}
+      <MotionSegmentedTabs
+        options={[
+          { value: 'utang', label: 'Utang' },
+          { value: 'piutang', label: 'Piutang' },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
-      {/* Soft Pastel Summary Banner Card matching 11 - Utang & Piutang v2 */}
+      {/* Soft Pastel Summary Banner Card with 3D Wallet Icon */}
       <div
-        className={`rounded-[20px] p-5 flex items-center justify-between gap-3 border ${
+        className={`rounded-[22px] p-5 flex items-center justify-between gap-3 border shadow-[0_8px_22px_rgba(3,71,56,0.06)] backdrop-blur-md ${
           tab === 'utang'
-            ? 'bg-[#FFF1F2] border-[#FFE4E6]'
-            : 'bg-primary-100/80 border-primary-200/70'
+            ? 'bg-[#FFF1F2]/95 border-[#FFD8DD]'
+            : 'bg-[#E6F7F1]/95 border-[#CBECE1]'
         }`}
       >
         <div>
-          <span className="text-xs font-medium text-cashly-muted">
+          <span className={`text-xs font-medium ${tab === 'utang' ? 'text-[#9B3A46]' : 'text-[#056350]'}`}>
             {tab === 'utang' ? 'Total Utang' : 'Total Piutang'}
           </span>
-          <div
-            className={`font-num text-[22px] font-bold mt-0.5 ${
-              tab === 'utang' ? 'text-cashly-ink' : 'text-primary-900'
-            }`}
-          >
+          <div className="font-num text-[24px] font-bold mt-0.5 text-[#0F1B24]">
             {formatRupiah(totalRemaining)}
           </div>
         </div>
-        <span
-          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-            tab === 'utang'
-              ? 'bg-[#FEE2E2] text-cashly-expense'
-              : 'bg-white text-primary-700'
-          }`}
-        >
-          <WalletIcon className="w-5 h-5" aria-hidden="true" />
-        </span>
+        <V3Icon3D src={tab === 'utang' ? '/v3/3d-rose-wallet.png' : '/v3/3d-tx-tx-wallet.png'} size={48} />
       </div>
 
       <div className="space-y-3">

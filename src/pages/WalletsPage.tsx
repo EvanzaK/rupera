@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
+import { motion } from 'motion/react'
+import { ArrowLeftRight, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
 import { Transaction, Wallet, WalletType } from '../types'
 import { ManualTxModal } from '../components/ManualTxModal'
@@ -9,6 +10,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { PrivacyAmount } from '../components/PrivacyAmount'
 import { TransactionDetailModal } from '../components/TransactionDetailModal'
 import { CategoryBadgeIcon, WalletBadgeIcon } from '../components/BrandMark'
+import { MotionOrbButton, V3Icon3D } from '../components/MotionPrimitives'
+import { CALM_SPRING, SMOOTH_EASE, STAGGER_CONTAINER, STAGGER_ITEM, TAP_ICON, TAP_PRESS, TAP_SUBTLE } from '../lib/motion'
 import {
   formatDateShortLabel,
   formatRupiah,
@@ -21,6 +24,15 @@ const TYPE_LABELS: Record<WalletType, string> = {
   ewallet: 'E-Wallet',
   tunai: 'Kas fisik',
   kartu_kredit: 'Kartu Kredit',
+}
+
+function getWallet3DIcon(w: Wallet): string {
+  const lower = w.nama.toLowerCase()
+  if (w.parent_id || lower.includes('darurat') || lower.includes('tabung')) return '/v3/abi.png'
+  if (w.tipe === 'ewallet') return '/v3/aia.png'
+  if (w.tipe === 'tunai') return '/v3/3d-tx-tx-wallet.png'
+  if (w.tipe === 'kartu_kredit') return '/v3/3d-rose-wallet.png'
+  return '/v3/ico-bca.png'
 }
 
 export const WalletsPage: React.FC = () => {
@@ -119,14 +131,18 @@ export const WalletsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-6">
-      {/* Header: Dompet + Privacy Eye | Transfer Mint Pill + Deep Emerald '+' Circle */}
+      {/* Header: White over Deep Emerald Cloud-Cleft top band (Exact FigCraft 02) */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink">Dompet</h1>
-          <button
+          <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
+            Dompet
+          </h1>
+          <motion.button
             type="button"
+            whileTap={TAP_ICON}
+            transition={CALM_SPRING}
             onClick={togglePrivacyMode}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-cashly-muted hover:text-cashly-ink hover:bg-white transition-colors"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:bg-white/15 transition-colors"
             aria-label={privacyMode ? 'Tampilkan saldo dompet' : 'Sembunyikan saldo dompet'}
           >
             {privacyMode ? (
@@ -134,36 +150,34 @@ export const WalletsPage: React.FC = () => {
             ) : (
               <EyeOff className="w-[18px] h-[18px]" aria-hidden="true" />
             )}
-          </button>
+          </motion.button>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={TAP_PRESS}
+            transition={CALM_SPRING}
             onClick={() => setTransferOpen(true)}
-            className="h-9 px-4 rounded-full bg-primary-100 hover:bg-primary-200/70 text-primary-700 font-heading font-semibold text-xs transition-colors"
+            className="h-9 px-3.5 rounded-full bg-white/95 hover:bg-white text-[#045243] font-heading font-semibold text-xs shadow-[0_6px_16px_rgba(2,59,49,0.18)] inline-flex items-center gap-1.5"
           >
+            <ArrowLeftRight className="w-3.5 h-3.5 text-[#056350]" aria-hidden="true" />
             Transfer
-          </button>
-          <button
-            type="button"
-            onClick={openAdd}
-            className="w-9 h-9 rounded-full emerald-fab text-white flex items-center justify-center transition-transform hover:scale-105"
-            aria-label="Tambah dompet baru"
-          >
+          </motion.button>
+          <MotionOrbButton onClick={openAdd} ariaLabel="Tambah dompet baru">
             <Plus className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-          </button>
+          </MotionOrbButton>
         </div>
       </div>
 
-      {/* Section 1: Daftar Dompet (2x2 clean grid, ZERO combined total) */}
+      {/* Section 1: Daftar Dompet (2-col frosted glass grid matching FigCraft 02) */}
       <section className="space-y-3">
-        <h2 className="font-heading text-[14px] font-semibold text-cashly-ink px-0.5">
+        <h2 className="font-heading text-[14.5px] font-bold text-white/95 px-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.16)]">
           Daftar Dompet
         </h2>
 
         {savingsWallets.length === 0 ? (
-          <div className="cashly-card p-6 text-center space-y-2.5">
+          <div className="v3-glass-card p-6 text-center space-y-2.5">
             <p className="font-heading text-sm font-semibold text-cashly-ink">
               Belum ada dompet tercatat
             </p>
@@ -173,13 +187,18 @@ export const WalletsPage: React.FC = () => {
             <button
               type="button"
               onClick={openAdd}
-              className="min-h-[42px] px-4 rounded-xl emerald-cta text-white text-xs font-semibold"
+              className="min-h-[42px] px-4 rounded-xl v3-btn-emerald text-white text-xs font-semibold"
             >
               Tambah Dompet Pertama
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3.5">
+          <motion.div
+            variants={STAGGER_CONTAINER}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-2 gap-3.5"
+          >
             {savingsWallets.map((w) => {
               const bal = walletBalances[w.id] || 0
               const isDefault = profile.dompet_default_id === w.id
@@ -190,39 +209,50 @@ export const WalletsPage: React.FC = () => {
                   ? 'Utama'
                   : TYPE_LABELS[w.tipe]
               return (
-                <article
+                <motion.article
                   key={w.id}
-                  className="cashly-card p-4 relative flex flex-col items-center text-center"
+                  variants={STAGGER_ITEM}
+                  whileTap={{ ...TAP_SUBTLE, transition: { duration: 0.14 } }}
+                  className="v3-glass-card p-4 relative flex flex-col items-center text-center"
                 >
                   <button
                     type="button"
                     onClick={() => openEdit(w)}
-                    className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full text-cashly-muted hover:text-cashly-ink hover:bg-cashly-bg flex items-center justify-center transition-colors"
+                    className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full text-cashly-muted hover:text-cashly-ink hover:bg-[#EDF7F3] flex items-center justify-center transition-colors"
                     aria-label={`Ubah dompet ${w.nama}`}
                   >
                     <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
 
-                  <WalletBadgeIcon tipe={w.tipe} nama={w.nama} size="md" />
+                  <V3Icon3D src={getWallet3DIcon(w)} size={48} />
 
-                  <h3 className="mt-2.5 font-heading font-semibold text-[13.5px] text-cashly-ink truncate max-w-full">
+                  <h3 className="mt-2.5 font-heading font-bold text-[13.5px] text-cashly-ink truncate max-w-full">
                     {w.nama}
                   </h3>
                   <p className="text-[11px] text-cashly-muted truncate max-w-full mt-0.5">
                     {subtitle}
                   </p>
-                  <div className="mt-1.5 font-num text-[13px] font-semibold text-primary-700">
+                  <div
+                    className={`mt-1.5 font-num text-[14px] font-bold ${
+                      bal < 0 ? 'text-cashly-expense' : 'text-[#0F1B24]'
+                    }`}
+                  >
                     <PrivacyAmount amount={bal} hidden={privacyMode} size="md" />
                   </div>
-                </article>
+                </motion.article>
               )
             })}
-          </div>
+          </motion.div>
         )}
       </section>
 
       {/* Section 2: Kartu Kredit & Liabilitas (individual cards, ZERO combined total) */}
-      <section className="space-y-3">
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...SMOOTH_EASE, delay: 0.16 }}
+        className="space-y-3"
+      >
         <h2 className="font-heading text-[14px] font-semibold text-cashly-ink px-0.5">
           Kartu Kredit &amp; Liabilitas
         </h2>
@@ -267,10 +297,15 @@ export const WalletsPage: React.FC = () => {
             })}
           </div>
         )}
-      </section>
+      </motion.section>
 
       {/* Section 3: Riwayat Singkat */}
-      <section className="space-y-3">
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...SMOOTH_EASE, delay: 0.22 }}
+        className="space-y-3"
+      >
         <div className="flex items-center justify-between px-0.5">
           <h2 className="font-heading text-[14px] font-semibold text-cashly-ink">
             Riwayat Singkat
@@ -335,7 +370,7 @@ export const WalletsPage: React.FC = () => {
             </div>
           )}
         </div>
-      </section>
+      </motion.section>
 
       <Modal
         open={modalOpen}

@@ -1,14 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { motion } from 'motion/react'
 import {
-  Building2,
-  Coins,
   Eye,
   EyeOff,
-  Landmark,
   Plus,
-  ShieldCheck,
   Trash2,
-  TrendingUp,
   Trophy,
 } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
@@ -18,6 +14,8 @@ import { Modal } from '../components/Modal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { PrivacyAmount } from '../components/PrivacyAmount'
 import { HeroMountainWave } from '../components/BrandMark'
+import { MotionOrbButton, V3Icon3D } from '../components/MotionPrimitives'
+import { CALM_SPRING, TAP_ICON } from '../lib/motion'
 
 const KIND_LABELS: Record<AssetKind, string> = {
   reksadana: 'Reksa Dana',
@@ -38,31 +36,12 @@ const LEVELS = [
 
 function AssetKindIcon({ jenis }: { jenis: AssetKind }) {
   if (jenis === 'emas') {
-    return (
-      <span className="w-10 h-10 rounded-full bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
-        <Coins className="w-[18px] h-[18px]" aria-hidden="true" />
-      </span>
-    )
+    return <V3Icon3D src="/v3/ai1.png" size={42} />
   }
-  if (jenis === 'aset_tetap') {
-    return (
-      <span className="w-10 h-10 rounded-full bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
-        <Building2 className="w-[18px] h-[18px]" aria-hidden="true" />
-      </span>
-    )
+  if (jenis === 'aset_tetap' || jenis === 'deposito') {
+    return <V3Icon3D src="/v3/ico-bca.png" size={42} />
   }
-  if (jenis === 'deposito') {
-    return (
-      <span className="w-10 h-10 rounded-full bg-[#F3E8FF] text-[#7C3AED] flex items-center justify-center shrink-0">
-        <Landmark className="w-[18px] h-[18px]" aria-hidden="true" />
-      </span>
-    )
-  }
-  return (
-    <span className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center shrink-0">
-      <TrendingUp className="w-[18px] h-[18px]" aria-hidden="true" />
-    </span>
-  )
+  return <V3Icon3D src="/v3/3d-trend-top.png" size={42} />
 }
 
 export const AssetsPage: React.FC<{ onlyInvestments?: boolean }> = ({ onlyInvestments = false }) => {
@@ -172,13 +151,15 @@ export const AssetsPage: React.FC<{ onlyInvestments?: boolean }> = ({ onlyInvest
       <div className="flex items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="font-heading text-[22px] font-bold text-cashly-ink">
+            <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
               {onlyInvestments ? 'Investasi' : 'Aset & Investasi'}
             </h1>
-            <button
+            <motion.button
               type="button"
+              whileTap={TAP_ICON}
+              transition={CALM_SPRING}
               onClick={togglePrivacyMode}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-cashly-muted hover:text-cashly-ink hover:bg-white transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:bg-white/15 transition-colors"
               aria-label={privacyMode ? 'Tampilkan nilai aset' : 'Sembunyikan nilai aset'}
             >
               {privacyMode ? (
@@ -186,49 +167,48 @@ export const AssetsPage: React.FC<{ onlyInvestments?: boolean }> = ({ onlyInvest
               ) : (
                 <EyeOff className="w-[18px] h-[18px]" aria-hidden="true" />
               )}
-            </button>
+            </motion.button>
           </div>
-          <p className="text-xs text-cashly-muted">
+          <p className="text-xs text-white/80">
             {onlyInvestments ? 'Pantau pertumbuhan portofoliomu.' : 'Pantau kekayaan bersih dan portofoliomu.'}
           </p>
         </div>
-        <button
-          type="button"
+        <MotionOrbButton
           onClick={() => setModalOpen(true)}
-          className="w-10 h-10 rounded-full emerald-fab text-white flex items-center justify-center transition-transform hover:scale-105 shrink-0"
-          aria-label={`Tambah ${onlyInvestments ? 'investasi' : 'aset'}`}
+          ariaLabel={`Tambah ${onlyInvestments ? 'investasi' : 'aset'}`}
         >
           <Plus className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
-        </button>
+        </MotionOrbButton>
       </div>
 
-      {/* Obsidian-Emerald Net Worth Hero */}
-      <section className="emerald-hero relative overflow-hidden rounded-[22px] p-5 text-white space-y-4">
+      {/* Obsidian-Emerald Net Worth Hero (Exact FigCraft 05 & 06) */}
+      <section className="v3-hero-emerald relative overflow-hidden rounded-[22px] p-5 text-white space-y-4">
         <HeroMountainWave />
         <div className="relative z-10 space-y-4">
-          <div>
-            <div className="text-xs font-medium text-[#A4D8CA]">
-              {onlyInvestments ? 'Total Nilai Investasi' : 'Kekayaan Bersih'}
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-xs font-medium text-[#A4D8CA]">
+                {onlyInvestments ? 'Total Nilai Investasi' : 'Kekayaan Bersih'}
+              </div>
+              <div className="font-num text-[28px] font-bold mt-1 min-h-[36px] flex items-center">
+                <PrivacyAmount
+                  amount={
+                    onlyInvestments
+                      ? shownAssets.reduce((s, a) => s + a.nilai_kini, 0)
+                      : summary.netWorth
+                  }
+                  hidden={privacyMode}
+                  size="hero"
+                />
+              </div>
             </div>
-            <div className="font-num text-[28px] font-bold mt-1 min-h-[36px] flex items-center">
-              <PrivacyAmount
-                amount={
-                  onlyInvestments
-                    ? shownAssets.reduce((s, a) => s + a.nilai_kini, 0)
-                    : summary.netWorth
-                }
-                hidden={privacyMode}
-                size="hero"
-              />
-            </div>
+            {onlyInvestments && <V3Icon3D src="/v3/3d-trend-top.png" size={44} />}
           </div>
 
           {!onlyInvestments && (
             <>
               <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#10B981]/25 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-5 h-5 text-[#6EE7B7]" aria-hidden="true" />
-                </div>
+                <V3Icon3D src="/v3/abi.png" size={40} />
                 <div>
                   <div className="text-[11px] font-medium text-[#A4D8CA]">
                     Ketahanan Dana Likuid

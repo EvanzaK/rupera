@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
-import { AlertTriangle, ChevronDown, ChevronUp, PieChart, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { AlertTriangle, ChevronDown, PieChart, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
 import {
   formatRupiah,
@@ -12,8 +13,9 @@ import {
 import { Category, CategoryGroup } from '../types'
 import { Modal } from '../components/Modal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { CategoryBadgeIcon } from '../components/BrandMark'
 import { SalaryAllocatorModal } from '../components/SalaryAllocatorModal'
+import { MotionOrbButton, MotionProgressBar, MotionRingChart, V3Icon3D } from '../components/MotionPrimitives'
+import { CALM_SPRING, TAP_PRESS } from '../lib/motion'
 
 const GROUPS: Array<{ key: Exclude<CategoryGroup, 'pemasukan'>; label: string }> = [
   { key: 'kebutuhan', label: 'Kebutuhan' },
@@ -136,25 +138,44 @@ export const BudgetPage: React.FC = () => {
 
   return (
     <div className="space-y-5 pb-6">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink">Anggaran</h1>
-          <p className="text-xs text-cashly-muted mt-0.5">
-            Proporsi {profile.persen_kebutuhan}/{profile.persen_keinginan}/{profile.persen_tabungan}
-          </p>
+      {/* Header over Deep Emerald Cloud-Cleft top band (Exact FigCraft 03) */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
+              Anggaran
+            </h1>
+            <p className="text-xs text-white/80 mt-0.5">
+              Proporsi {profile.persen_kebutuhan}/{profile.persen_keinginan}/{profile.persen_tabungan}
+            </p>
+          </div>
+          <MotionOrbButton
+            onClick={() => {
+              setFormError('')
+              setCatModal(true)
+            }}
+            ariaLabel="Tambah kategori anggaran"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+          </MotionOrbButton>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
+
+        {/* Action Pills Row: Bagi Gaji (3D Emerald) + Ubah % (Frosted White) */}
+        <div className="flex items-center justify-between gap-2">
+          <motion.button
             type="button"
+            whileTap={TAP_PRESS}
+            transition={CALM_SPRING}
             onClick={() => setSalaryModal(true)}
-            className="h-9 px-3 rounded-full bg-primary-700 hover:bg-primary-800 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors"
+            className="h-9 px-4 rounded-full v3-btn-emerald text-xs font-semibold text-white flex items-center gap-1.5"
           >
             <PieChart className="w-3.5 h-3.5" aria-hidden="true" />
             Bagi Gaji
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
+            whileTap={TAP_PRESS}
+            transition={CALM_SPRING}
             onClick={() => {
               setFormError('')
               setKebutuhan(profile.persen_kebutuhan)
@@ -162,22 +183,11 @@ export const BudgetPage: React.FC = () => {
               setTabungan(profile.persen_tabungan)
               setRatioModal(true)
             }}
-            className="h-9 px-3 rounded-full bg-primary-100 hover:bg-primary-200/70 text-xs font-semibold text-primary-700 flex items-center gap-1.5 transition-colors"
+            className="h-9 px-4 rounded-full bg-white/95 hover:bg-white text-xs font-semibold text-[#045243] shadow-[0_6px_16px_rgba(2,59,49,0.16)] flex items-center gap-1.5"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             Ubah %
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setFormError('')
-              setCatModal(true)
-            }}
-            className="w-9 h-9 rounded-full emerald-fab text-white flex items-center justify-center transition-transform hover:scale-105"
-            aria-label="Tambah kategori anggaran"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -197,36 +207,21 @@ export const BudgetPage: React.FC = () => {
         </div>
       )}
 
-      {/* Hero Donut Progress Card matching 06 - Anggaran v2 */}
-      <section className="cashly-card p-6 flex flex-col items-center text-center">
-        <div className="relative w-32 h-32 flex items-center justify-center">
-          <svg className="w-32 h-32 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="48" fill="none" stroke="#E8F7F2" strokeWidth="11" />
-            <circle
-              cx="60"
-              cy="60"
-              r="48"
-              fill="none"
-              stroke={ringStroke}
-              strokeWidth="11"
-              strokeLinecap="round"
-              strokeDasharray={2 * Math.PI * 48}
-              strokeDashoffset={2 * Math.PI * 48 * (1 - overall.pct / 100)}
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-num text-[26px] font-bold text-cashly-ink leading-none">
-              {overall.pct}%
-            </span>
-            <span className="text-[11px] text-cashly-muted mt-1">Terpakai</span>
+      {/* Horizontal Donut Progress Glass Card matching FigCraft 03 */}
+      <section className="v3-glass-card p-5 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-cashly-muted">Anggaran terpakai</div>
+          <div className="mt-1 font-num text-[22px] font-bold text-[#0F1B24] leading-tight truncate">
+            {formatRupiah(overall.totalSpent)}
+          </div>
+          <div className="mt-0.5 text-xs text-cashly-muted font-num">
+            dari {formatRupiah(overall.totalLimit)}
+          </div>
+          <div className="mt-2.5 inline-flex items-center px-2.5 py-1 rounded-full bg-[#DFF7EC] text-[#047857] font-num text-[11px] font-semibold">
+            Sisa {formatRupiah(Math.max(0, overall.totalLimit - overall.totalSpent))}
           </div>
         </div>
-        <div className="mt-4 font-num text-sm font-semibold text-cashly-ink">
-          {formatRupiah(overall.totalSpent)}{' '}
-          <span className="font-normal text-cashly-muted">
-            / {formatRupiah(overall.totalLimit)}
-          </span>
-        </div>
+        <MotionRingChart percent={overall.pct} size={88} strokeWidth={8} color={ringStroke} />
       </section>
 
       {overall.pct >= 80 && (
@@ -257,74 +252,89 @@ export const BudgetPage: React.FC = () => {
         const isCollapsed = Boolean(collapsed[grp.key])
 
         return (
-          <section key={grp.key} className="cashly-card p-4">
+          <section key={grp.key} className="v3-glass-card p-4">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="font-heading text-sm font-semibold text-cashly-ink">{grp.label}</h2>
+              <h2 className="font-heading text-[15px] font-bold text-cashly-ink">{grp.label}</h2>
               <button
                 type="button"
                 aria-expanded={!isCollapsed}
                 aria-label={`${isCollapsed ? 'Tampilkan' : 'Sembunyikan'} kategori ${grp.label}`}
                 onClick={() => setCollapsed((p) => ({ ...p, [grp.key]: !p[grp.key] }))}
-                className="w-9 h-9 -mr-1.5 rounded-full hover:bg-cashly-bg flex items-center justify-center text-cashly-muted"
+                className="w-8 h-8 -mr-1 rounded-full hover:bg-[#EDF7F3] flex items-center justify-center text-cashly-muted"
               >
-                {isCollapsed ? (
-                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                )}
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${isCollapsed ? '' : 'rotate-180'}`}
+                  aria-hidden="true"
+                />
               </button>
             </div>
 
-            <div className="h-2 rounded-full bg-[#EDF2F5] overflow-hidden mb-2">
-              <div
-                className={`h-full rounded-full ${
-                  grpPct >= 100
-                    ? 'bg-cashly-expense'
-                    : grpPct >= 80
-                      ? 'bg-amber-500'
-                      : 'bg-primary-700'
-                }`}
-                style={{ width: `${grpPct}%` }}
-              />
-            </div>
+            <MotionProgressBar
+              percent={grpPct}
+              className="h-2 mb-2"
+              barClassName={
+                grpPct >= 100
+                  ? 'bg-cashly-expense'
+                  : grpPct >= 80
+                    ? 'bg-amber-500'
+                    : 'bg-gradient-to-r from-[#059669] to-[#10B981]'
+              }
+            />
 
-            <div className="flex items-center justify-between text-xs font-medium text-cashly-muted pb-3 border-b border-[#EDF2F5]">
+            <div className="flex items-center justify-between text-xs font-medium text-cashly-muted pb-3 border-b border-[#EDF5F2]">
               <span>Terpakai: {formatRupiah(totalSpent)}</span>
               <span>Batas: {formatRupiah(totalLimit)}</span>
             </div>
 
-            {!isCollapsed && (
-              <div className="divide-y divide-[#EDF2F5] mt-1">
-                {grpCats.map((cat) => {
-                  const spent = spentByCat[cat.id] || 0
-                  const limit = budgetByCat[cat.id] || 0
-                  const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0
-                  const isEditing = editCatId === cat.id
+            <AnimatePresence initial={false}>
+              {!isCollapsed && (
+                <motion.div
+                  key={`${grp.key}-body`}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={CALM_SPRING}
+                  style={{ overflow: 'hidden' }}
+                >
+                  <div className="divide-y divide-[#EDF5F2] mt-1">
+                    {grpCats.map((cat) => {
+                      const spent = spentByCat[cat.id] || 0
+                      const limit = budgetByCat[cat.id] || 0
+                      const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0
+                      const isEditing = editCatId === cat.id
+                      const lower = cat.nama.toLowerCase()
+                      const catIconSrc =
+                        lower.includes('kopi') || lower.includes('minum') || lower.includes('jajan')
+                          ? '/v3/3d-cat-1.png'
+                          : lower.includes('makan') || lower.includes('bahan')
+                            ? '/v3/3d-cat-0.png'
+                            : lower.includes('listrik') || lower.includes('wifi')
+                              ? '/v3/ri1.png'
+                              : '/v3/3d-tx-tx-wallet.png'
 
-                  return (
-                    <div key={cat.id} className="py-3.5 flex items-center gap-3">
-                      <CategoryBadgeIcon name={cat.nama} tipe="keluar" size="sm" />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-heading font-semibold text-[13.5px] text-cashly-ink truncate">
-                            {cat.nama}
-                          </span>
-                          <span className="font-num text-[13px] font-semibold text-cashly-ink shrink-0">
-                            {formatRupiah(spent)}
-                          </span>
-                        </div>
-                        <div className="h-1.5 rounded-full bg-[#EDF2F5] overflow-hidden my-1.5">
-                          <div
-                            className={`h-full rounded-full ${
-                              pct >= 100
-                                ? 'bg-cashly-expense'
-                                : pct >= 80
-                                  ? 'bg-amber-500'
-                                  : 'bg-primary-400'
-                            }`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
+                      return (
+                        <div key={cat.id} className="py-3.5 flex items-center gap-3">
+                          <V3Icon3D src={catIconSrc} size={38} />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-heading font-semibold text-[13.5px] text-cashly-ink truncate">
+                                {cat.nama}
+                              </span>
+                              <span className="font-num text-[13px] font-bold text-cashly-ink shrink-0">
+                                {formatRupiah(spent)}
+                              </span>
+                            </div>
+                            <MotionProgressBar
+                              percent={pct}
+                              className="h-1.5 my-1.5"
+                              barClassName={
+                                pct >= 100
+                                  ? 'bg-cashly-expense'
+                                  : pct >= 80
+                                    ? 'bg-amber-500'
+                                    : 'bg-gradient-to-r from-[#059669] to-[#10B981]'
+                              }
+                            />
                         {isEditing ? (
                           <div className="flex items-center gap-2 mt-2">
                             <input
@@ -381,8 +391,10 @@ export const BudgetPage: React.FC = () => {
                     </div>
                   )
                 })}
-              </div>
-            )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </section>
         )
       })}

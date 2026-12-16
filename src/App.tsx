@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
 import { CashlyProvider, useCashly } from './context/CashlyContext'
 import { Layout } from './components/Layout'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -27,7 +28,7 @@ const AppRoutes: React.FC = () => {
   const isPinScreen = !loading && isAuthenticated && !passwordRecovery && appPinEnabled && !pinUnlocked
 
   useEffect(() => {
-    const color = isPinScreen ? '#06534B' : isAuthScreen ? '#FFFFFF' : '#F8FAFC'
+    const color = isPinScreen ? '#06534B' : isAuthScreen ? '#013A31' : '#032C25'
     setBaseSystemBarColor(color)
   }, [isAuthScreen, isPinScreen])
 
@@ -71,12 +72,14 @@ const AppRoutes: React.FC = () => {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <CashlyProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </CashlyProvider>
-    </ErrorBoundary>
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <CashlyProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </CashlyProvider>
+      </ErrorBoundary>
+    </MotionConfig>
   )
 }

@@ -11,7 +11,7 @@ import {
 import { RecurringRule, TransactionType } from '../types'
 import { Modal } from '../components/Modal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { CategoryBadgeIcon } from '../components/BrandMark'
+import { MotionOrbButton, V3Icon3D } from '../components/MotionPrimitives'
 
 export const AutomationPage: React.FC = () => {
   const {
@@ -117,19 +117,16 @@ export const AutomationPage: React.FC = () => {
     <div className="space-y-5 pb-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink">Automasi</h1>
-          <p className="text-xs text-cashly-muted mt-0.5">
+          <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
+            Automasi
+          </h1>
+          <p className="text-xs text-white/80 mt-0.5">
             Atur alokasi dan jadwal transaksi rutinmu
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="w-10 h-10 rounded-full emerald-fab text-white flex items-center justify-center transition-transform hover:scale-105"
-          aria-label="Tambah jadwal automasi"
-        >
+        <MotionOrbButton onClick={() => setModalOpen(true)} ariaLabel="Tambah jadwal automasi">
           <Plus className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
-        </button>
+        </MotionOrbButton>
       </div>
 
       {ranNotice && (
@@ -178,7 +175,10 @@ export const AutomationPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <CategoryBadgeIcon name={cat?.nama || rule.nama} tipe={rule.tipe} />
+                    <V3Icon3D
+                      src={rule.tipe === 'masuk' ? '/v3/3d-tx-tx-wallet.png' : '/v3/ri1.png'}
+                      size={42}
+                    />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h2 className="font-heading font-semibold text-[13.5px] text-cashly-ink truncate">

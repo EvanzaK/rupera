@@ -1,25 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  ArrowDown,
-  ArrowLeftRight,
-  ArrowUp,
-  Check,
-  ChevronDown,
-  Eye,
-  EyeOff,
-  HandCoins,
-  Landmark,
-  MessageSquareText,
-  PieChart,
-  Repeat,
-  Target,
-  TrendingUp,
-} from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ChevronDown, ChevronRight, MessageSquareText } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
-import { PrivacyAmount } from '../components/PrivacyAmount'
-import { CategoryBadgeIcon, HeroMountainWave } from '../components/BrandMark'
+import { LiquidGlassSaldoOrb } from '../components/LiquidGlassSaldoOrb'
+import { MotionProgressBar, V3Icon3D } from '../components/MotionPrimitives'
 import { ManualTxModal } from '../components/ManualTxModal'
+import { ReceiptScanModal } from '../components/ReceiptScanModal'
 import { Modal } from '../components/Modal'
 import { SalaryAllocatorModal } from '../components/SalaryAllocatorModal'
 import { TransactionDetailModal } from '../components/TransactionDetailModal'
@@ -36,6 +23,16 @@ import {
   isDateInPeriod,
 } from '../lib/format'
 import { computeTotalLiquidBalance } from '../lib/balance'
+import {
+  CALM_SPRING,
+  QUICK_ACTION_CONTAINER,
+  QUICK_ACTION_ITEM,
+  SMOOTH_EASE,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+  TAP_ICON,
+  TAP_PRESS,
+} from '../lib/motion'
 
 const WALLET_TYPE_LABELS: Record<WalletType, string> = {
   bank: 'Bank',
@@ -45,15 +42,30 @@ const WALLET_TYPE_LABELS: Record<WalletType, string> = {
 }
 
 const MORE_FEATURES = [
-  { label: 'Anggaran', path: '/budget', icon: PieChart, bg: 'bg-[#E3F7F1]', fg: 'text-[#055A4B]' },
-  { label: 'Goals', path: '/goals', icon: Target, bg: 'bg-[#DCFCE7]', fg: 'text-[#16A34A]' },
-  { label: 'Aset', path: '/aset', icon: Landmark, bg: 'bg-[#DBEAFE]', fg: 'text-[#2563EB]' },
-  { label: 'Investasi', path: '/investasi', icon: TrendingUp, bg: 'bg-[#E3FAEE]', fg: 'text-[#059669]' },
-  { label: 'Utang', path: '/utang', icon: HandCoins, bg: 'bg-[#FFE4E6]', fg: 'text-[#E11D48]' },
-  { label: 'Arus Kas', path: '/transaksi', icon: ArrowLeftRight, bg: 'bg-[#F3E8FF]', fg: 'text-[#7C3AED]' },
-  { label: 'Automasi', path: '/automasi', icon: Repeat, bg: 'bg-[#FEF3C7]', fg: 'text-[#D97706]' },
-  { label: 'Rupera AI', path: '/ai', icon: MessageSquareText, bg: 'bg-[#E3F7F1]', fg: 'text-[#023938]' },
+  { label: 'Anggaran', path: '/budget', icon: '/v3/3d-pie.png' },
+  { label: 'Goals', path: '/goals', icon: '/v3/3d-target.png' },
+  { label: 'Aset', path: '/aset', icon: '/v3/abi.png' },
+  { label: 'Investasi', path: '/investasi', icon: '/v3/3d-trend-top.png' },
+  { label: 'Utang', path: '/utang', icon: '/v3/3d-rose-wallet.png' },
+  { label: 'Arus Kas', path: '/transaksi', icon: '/v3/3d-transfer.png' },
+  { label: 'Automasi', path: '/automasi', icon: '/v3/ri1.png' },
+  { label: 'Rupera AI', path: '/ai', icon: '/v3/3d-rupera-ai-mascot.png' },
 ]
+
+function pickTx3DIcon(tx: Transaction, catName: string): string {
+  if (tx.tipe === 'transfer' || tx.tipe === 'masuk') return '/v3/3d-tx-tx-wallet.png'
+  const lower = `${tx.judul} ${catName}`.toLowerCase()
+  if (lower.includes('kopi') || lower.includes('minum') || lower.includes('jajan') || lower.includes('cafe')) {
+    return '/v3/3d-cat-1.png'
+  }
+  if (lower.includes('makan') || lower.includes('roti') || lower.includes('bahan') || lower.includes('kuliner')) {
+    return '/v3/3d-cat-0.png'
+  }
+  if (lower.includes('listrik') || lower.includes('wifi') || lower.includes('tagihan') || lower.includes('internet')) {
+    return '/v3/ri1.png'
+  }
+  return '/v3/3d-tx-tx-wallet.png'
+}
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate()
@@ -63,6 +75,7 @@ export const DashboardPage: React.FC = () => {
     walletBalances,
     categories,
     budgets,
+    goals,
     transactions,
     privacyMode,
     togglePrivacyMode,
@@ -72,15 +85,15 @@ export const DashboardPage: React.FC = () => {
 
   const todayISO = getTodayISO()
   const currentYM = getCurrentPeriodYM()
-  const { dayIndex, totalDays, remainingDays, startISO, endISO } = getPeriodProgress(
-    profile.awal_periode
-  )
+  const { remainingDays, startISO, endISO } = getPeriodProgress(profile.awal_periode)
 
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
+  const [calendarOpen, setCalendarOpen] = useState(false)
   const [selectedWalletId, setSelectedWalletId] = useState<string>('all')
   const [walletMenuOpen, setWalletMenuOpen] = useState(false)
   const [manualOpen, setManualOpen] = useState(false)
   const [manualType, setManualType] = useState<TransactionType>('keluar')
+  const [receiptOpen, setReceiptOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
   const [salaryModalOpen, setSalaryModalOpen] = useState(false)
@@ -125,51 +138,19 @@ export const DashboardPage: React.FC = () => {
     setManualOpen(true)
   }
 
-  const todayStats = useMemo(() => {
-    const todayTx = transactions.filter((t) => {
-      if (t.tanggal !== todayISO) return false
-      if (!selectedWallet) return true
-      return t.wallet_id === selectedWallet.id
-    })
-    const masuk = todayTx.filter((t) => t.tipe === 'masuk').reduce((s, t) => s + t.nominal, 0)
-    const keluar = todayTx.filter((t) => t.tipe === 'keluar').reduce((s, t) => s + t.nominal, 0)
-    return { masuk, keluar }
-  }, [transactions, todayISO, selectedWallet])
-
   const monthStats = useMemo(() => {
     const monthTx = transactions.filter((t) => isDateInPeriod(t.tanggal, startISO, endISO))
     const totalOut = monthTx.filter((t) => t.tipe === 'keluar').reduce((s, t) => s + t.nominal, 0)
     const totalIn = monthTx.filter((t) => t.tipe === 'masuk').reduce((s, t) => s + t.nominal, 0)
-
     const totalBudget = budgets
       .filter((b) => b.periode === currentYM)
       .reduce((s, b) => s + b.batas, 0)
-
     const totalLiquidCash = computeTotalLiquidBalance(wallets, walletBalances)
-
     const hasBudget = totalBudget > 0
     const dailyBudgetRemaining = hasBudget
       ? Math.max(0, Math.round((totalBudget - totalOut) / remainingDays))
       : totalLiquidCash
-
-    const spentByGroup = { kebutuhan: 0, keinginan: 0, tabungan: 0 }
-    for (const tx of monthTx) {
-      if (tx.tipe !== 'keluar') continue
-      const cat = categories.find((c) => c.id === tx.category_id)
-      const grp = cat?.kelompok
-      if (grp === 'kebutuhan' || grp === 'keinginan' || grp === 'tabungan') {
-        spentByGroup[grp] += tx.nominal
-      } else {
-        spentByGroup.kebutuhan += tx.nominal
-      }
-    }
-
-    const baseBudget = totalBudget > 0 ? totalBudget : Math.max(totalIn, 5_000_000)
-    const limitByGroup = {
-      kebutuhan: Math.round((baseBudget * profile.persen_kebutuhan) / 100),
-      keinginan: Math.round((baseBudget * profile.persen_keinginan) / 100),
-      tabungan: Math.round((baseBudget * profile.persen_tabungan) / 100),
-    }
+    const budgetPct = hasBudget ? Math.min(100, Math.round((totalOut / totalBudget) * 100)) : 0
 
     return {
       totalOut,
@@ -178,10 +159,9 @@ export const DashboardPage: React.FC = () => {
       totalLiquidCash,
       hasBudget,
       dailyBudgetRemaining,
-      spentByGroup,
-      limitByGroup,
+      budgetPct,
     }
-  }, [transactions, startISO, endISO, currentYM, budgets, wallets, walletBalances, remainingDays, categories, profile])
+  }, [transactions, startISO, endISO, currentYM, budgets, wallets, walletBalances, remainingDays])
 
   const calendarData = useMemo(() => {
     const now = new Date()
@@ -219,64 +199,76 @@ export const DashboardPage: React.FC = () => {
     ? walletBalances[selectedWallet.id] ?? Number(selectedWallet.saldo_awal) ?? 0
     : monthStats.totalLiquidCash
   const liquidWalletCount = wallets.filter((w) => w.tipe !== 'kartu_kredit').length
+  const recentTx = transactions.slice(0, 3)
+  const primaryGoal = goals[0] || null
+  const primaryGoalPct =
+    primaryGoal && primaryGoal.target > 0
+      ? Math.min(100, Math.round((primaryGoal.terkumpul / primaryGoal.target) * 100))
+      : 0
 
-  const recentTx = transactions.slice(0, 5)
-  const dayRingPct = Math.round((dayIndex / totalDays) * 100)
   const netRatioPct =
     monthStats.totalIn > 0
       ? Math.round(((monthStats.totalIn - monthStats.totalOut) / monthStats.totalIn) * 100)
       : 0
 
-  const groupRows = [
-    {
-      key: 'kebutuhan' as const,
-      label: 'Kebutuhan',
-      spent: monthStats.spentByGroup.kebutuhan,
-      limit: monthStats.limitByGroup.kebutuhan,
-      barColor: 'bg-primary-700',
-    },
-    {
-      key: 'keinginan' as const,
-      label: 'Keinginan',
-      spent: monthStats.spentByGroup.keinginan,
-      limit: monthStats.limitByGroup.keinginan,
-      barColor: 'bg-primary-400',
-    },
-    {
-      key: 'tabungan' as const,
-      label: 'Tabungan',
-      spent: monthStats.spentByGroup.tabungan,
-      limit: monthStats.limitByGroup.tabungan,
-      barColor: 'bg-cashly-income',
-    },
+  const statusLine = selectedWallet
+    ? displayedBalance < 0
+      ? selectedWallet.tipe === 'kartu_kredit'
+        ? 'Tagihan kartu kredit berjalan'
+        : 'Saldo minus: melebihi saldo awal'
+      : `${WALLET_TYPE_LABELS[selectedWallet.tipe]} · Saldo aktif`
+    : displayedBalance < 0
+      ? 'Saldo minus: periksa catatan dompet'
+      : netRatioPct > 0
+        ? `Surplus ${netRatioPct}% periode ini`
+        : monthStats.hasBudget
+          ? `Jatah harian ${formatRupiah(monthStats.dailyBudgetRemaining)}`
+          : `Pengeluaran ${formatRupiah(monthStats.totalOut)}`
+
+  const quickActions = [
+    { label: 'Pemasukan', icon: '/v3/3d-pemasukan.png', onClick: () => openQuickTx('masuk') },
+    { label: 'Pengeluaran', icon: '/v3/3d-pengeluaran.png', onClick: () => openQuickTx('keluar') },
+    { label: 'Scan Struk', icon: '/v3/3d-scan-struk.png', onClick: () => setReceiptOpen(true) },
+    { label: 'Transfer', icon: '/v3/3d-transfer.png', onClick: () => openQuickTx('transfer') },
+    { label: 'Lainnya', icon: '/v3/3d-lainnya.png', onClick: () => setMoreOpen(true) },
   ]
 
   return (
-    <div className="space-y-5 pb-6">
-      {/* Greeting Row */}
+    <div className="space-y-4 pb-6">
+      {/* Greeting Row over Deep Emerald Cloud-Cleft Top */}
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink tracking-tight leading-tight">
+        <div className="min-w-0">
+          <h1 className="font-heading text-[22px] font-bold text-white tracking-tight leading-tight drop-shadow-[0_1px_8px_rgba(0,0,0,0.2)] truncate">
             Halo, {profile.nama}
           </h1>
-          <p className="text-xs text-cashly-muted mt-0.5">Semoga harimu menyenangkan</p>
+          <p className="text-[12px] text-white/80 mt-0.5">Semoga harimu menyenangkan.</p>
         </div>
-        <button
+
+        <motion.button
           type="button"
+          whileTap={TAP_PRESS}
+          whileHover={{ scale: 1.03 }}
+          transition={CALM_SPRING}
           onClick={() => navigate('/ai')}
-          className="h-10 px-3.5 rounded-full bg-primary-100 hover:bg-primary-200/70 text-primary-700 font-heading font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0"
+          className="h-9 px-3.5 rounded-full bg-white/95 hover:bg-white text-[#044B3D] font-heading font-semibold text-xs flex items-center gap-1.5 shadow-[0_6px_16px_rgba(2,59,49,0.22)] shrink-0"
         >
-          <MessageSquareText className="w-4 h-4" aria-hidden="true" />
+          <MessageSquareText className="w-3.5 h-3.5 text-[#056350]" aria-hidden="true" />
           Rupera AI
-        </button>
+        </motion.button>
       </div>
 
-      {pendingSalaryOffer && pendingSalaryOffer > 0 && (
-        <section
-          aria-label="Tawaran bagi gaji otomatis"
-          className="rounded-2xl bg-white border border-primary-200 p-3.5 shadow-card space-y-2.5"
-        >
-          <div className="flex items-start justify-between gap-2">
+      {/* Optional Auto Salary Allocator Banner */}
+      <AnimatePresence initial={false}>
+        {pendingSalaryOffer && pendingSalaryOffer > 0 && (
+          <motion.section
+            key="salary-offer"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={CALM_SPRING}
+            aria-label="Tawaran bagi gaji otomatis"
+            className="v3-glass-card p-3.5 space-y-2.5"
+          >
             <div>
               <div className="font-heading text-[13px] font-semibold text-cashly-ink">
                 Gaji {formatRupiah(pendingSalaryOffer)} sudah tercatat
@@ -285,33 +277,35 @@ export const DashboardPage: React.FC = () => {
                 Mau langsung bagi otomatis ke anggaran bulan ini sesuai proporsimu?
               </p>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setSalaryModalAmount(pendingSalaryOffer)
-                setSalaryModalOpen(true)
-              }}
-              className="flex-1 min-h-[40px] px-3 rounded-xl emerald-cta text-white text-xs font-semibold"
-            >
-              Bagi Gaji Sekarang
-            </button>
-            <button
-              type="button"
-              onClick={dismissSalaryOffer}
-              className="min-h-[40px] px-3.5 rounded-xl bg-cashly-bg border border-cashly-border text-xs font-semibold text-cashly-muted hover:text-cashly-ink"
-            >
-              Nanti
-            </button>
-          </div>
-        </section>
-      )}
+            <div className="flex items-center gap-2">
+              <motion.button
+                type="button"
+                whileTap={TAP_PRESS}
+                transition={CALM_SPRING}
+                onClick={() => {
+                  setSalaryModalAmount(pendingSalaryOffer)
+                  setSalaryModalOpen(true)
+                }}
+                className="flex-1 min-h-[38px] px-3 rounded-xl v3-btn-emerald text-white text-xs font-semibold"
+              >
+                Bagi Gaji Sekarang
+              </motion.button>
+              <button
+                type="button"
+                onClick={dismissSalaryOffer}
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#F4FBF8] border border-[#DCECE6] text-xs font-semibold text-cashly-muted hover:text-cashly-ink"
+              >
+                Nanti
+              </button>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       {salaryNotice && (
         <div
           role="status"
-          className="rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-cashly-income"
+          className="rounded-2xl bg-emerald-50/95 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-cashly-income"
         >
           <span>{salaryNotice}</span>
           <button
@@ -324,540 +318,378 @@ export const DashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* Obsidian-Emerald Hero Card — Wave strictly contained ABOVE divider */}
-      <section
-        ref={walletMenuContainerRef}
-        aria-label="Ringkasan saldo dan hari ini"
-        className="emerald-hero relative rounded-[22px] text-white"
+      {/* Living Animated 3D Liquid Glass Saldo Orb (Exact FigCraft 01) */}
+      <LiquidGlassSaldoOrb
+        displayedBalance={displayedBalance}
+        privacyMode={privacyMode}
+        onTogglePrivacy={togglePrivacyMode}
+        wallets={wallets}
+        walletBalances={walletBalances}
+        selectedWallet={selectedWallet}
+        selectedWalletId={selectedWalletId}
+        onSelectWallet={setSelectedWalletId}
+        walletMenuOpen={walletMenuOpen}
+        setWalletMenuOpen={setWalletMenuOpen}
+        walletMenuContainerRef={walletMenuContainerRef}
+        totalLiquidCash={monthStats.totalLiquidCash}
+        liquidWalletCount={liquidWalletCount}
+        statusLine={statusLine}
+        isNegative={displayedBalance < 0}
+      />
+
+      {/* 5 Exact 3D Liquid Glass Quick Action Buttons (Silky 460ms wave cascade, zero bounce jitter) */}
+      <motion.section
+        aria-label="Aksi cepat"
+        variants={QUICK_ACTION_CONTAINER}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-5 gap-1.5 pt-1"
       >
-        <div className="relative overflow-hidden rounded-t-[22px] px-5 pt-4 pb-4">
-          <HeroMountainWave className="pointer-events-none select-none absolute bottom-0 right-0 w-[44%] h-[84%]" />
+        {quickActions.map((act) => (
+          <motion.button
+            key={act.label}
+            type="button"
+            variants={QUICK_ACTION_ITEM}
+            whileHover={{ y: -2, transition: { duration: 0.18 } }}
+            whileTap={{ scale: 0.91, transition: { duration: 0.14 } }}
+            onClick={act.onClick}
+            className="flex flex-col items-center gap-1.5 py-1 rounded-2xl focus:outline-none"
+          >
+            <img
+              src={act.icon}
+              alt=""
+              draggable={false}
+              className="w-[52px] h-[52px] object-contain drop-shadow-[0_6px_12px_rgba(3,71,56,0.16)] select-none"
+            />
+            <span className="text-[11px] font-semibold text-[#063A31] leading-tight tracking-[-0.01em] whitespace-nowrap">
+              {act.label}
+            </span>
+          </motion.button>
+        ))}
+      </motion.section>
 
-          <div className="relative z-10">
-            <div className="flex items-center justify-between gap-2.5">
-              <div className="text-xs font-medium text-[#A4D8CA] shrink-0">
-                {selectedWallet ? 'Saldo' : 'Total Saldo'}
-              </div>
-
-              {wallets.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWalletMenuOpen((v) => !v)}
-                  aria-haspopup="listbox"
-                  aria-expanded={walletMenuOpen}
-                  aria-label="Pilih dompet untuk melihat saldo"
-                  className="min-h-[28px] max-w-[72%] px-3 py-1 rounded-full bg-white/[0.12] hover:bg-white/[0.2] active:bg-white/[0.24] border border-white/15 text-[11.5px] font-medium text-[#E2F7F0] inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span className="text-left leading-tight break-words">
-                    {selectedWallet ? selectedWallet.nama : 'Semua Dompet'}
-                  </span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
-                      walletMenuOpen ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-              )}
-            </div>
-
-            <div className="mt-1.5 flex items-center gap-2.5 min-h-[40px]">
-              <div
-                className={`font-num text-[28px] sm:text-[30px] font-bold tracking-tight leading-none ${
-                  displayedBalance < 0 ? 'text-rose-200' : 'text-white'
-                }`}
-              >
-                <PrivacyAmount
-                  amount={displayedBalance}
-                  hidden={privacyMode}
-                  size="hero"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={togglePrivacyMode}
-                className="w-9 h-9 rounded-full hover:bg-white/10 active:bg-white/15 flex items-center justify-center text-[#CBECE2] transition-colors shrink-0"
-                aria-label={privacyMode ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
-              >
-                {privacyMode ? (
-                  <Eye className="w-5 h-5" aria-hidden="true" />
-                ) : (
-                  <EyeOff className="w-5 h-5" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-
-            <div className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-[#D8F3EB]">
-              {displayedBalance < 0 ? (
-                <ArrowDown className="w-3.5 h-3.5 text-rose-300 stroke-[2.5] shrink-0" aria-hidden="true" />
-              ) : (
-                <ArrowUp className="w-3.5 h-3.5 text-[#10B981] stroke-[2.5] shrink-0" aria-hidden="true" />
-              )}
-              <span className="truncate">
-                {selectedWallet
-                  ? displayedBalance < 0
-                    ? selectedWallet.tipe === 'kartu_kredit'
-                      ? 'Tagihan kartu kredit berjalan'
-                      : 'Saldo minus: pengeluaran melebihi saldo awal'
-                    : `${WALLET_TYPE_LABELS[selectedWallet.tipe]} · Saldo aktif saat ini`
-                  : displayedBalance < 0
-                    ? 'Saldo minus: pengeluaran melebihi saldo awal'
-                    : monthStats.hasBudget
-                      ? `Jatah harian ${formatRupiah(monthStats.dailyBudgetRemaining)} (${remainingDays} hari lagi)`
-                      : netRatioPct >= 0
-                        ? `Surplus ${netRatioPct}% periode ini`
-                        : `Pengeluaran bulan ini ${formatRupiah(monthStats.totalOut)}`}
+      {/* Anggaran Bulan Ini Glass Widget Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...SMOOTH_EASE, delay: 0.14 }}
+        whileTap={{ scale: 0.985, transition: { duration: 0.14 } }}
+      >
+        <Link
+          to="/budget"
+          className="v3-glass-card p-3.5 flex items-center gap-3.5 hover:bg-white transition-colors"
+        >
+          <V3Icon3D src="/v3/3d-pie.png" size={46} />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-heading text-[14.5px] font-bold text-[#0F1B24] truncate">
+                Anggaran Bulan Ini
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#DFF7EC] text-[#047857] font-num text-[11.5px] font-bold shrink-0">
+                {monthStats.hasBudget ? `${monthStats.budgetPct}%` : 'Atur'}
               </span>
             </div>
-          </div>
-        </div>
-
-        {/* Clean Anti-Slop Wallet Dropdown Menu */}
-        {walletMenuOpen && wallets.length > 0 && (
-          <div
-            role="listbox"
-            aria-label="Daftar dompet"
-            className="absolute right-4 top-12 z-30 min-w-[216px] max-w-[calc(100%-2rem)] max-h-[240px] overflow-y-auto rounded-[16px] bg-white text-cashly-ink border border-[#E2E8F0] shadow-modal p-1.5 space-y-0.5"
-          >
-            <button
-              type="button"
-              role="option"
-              aria-selected={selectedWalletId === 'all'}
-              onClick={() => {
-                setSelectedWalletId('all')
-                setWalletMenuOpen(false)
-              }}
-              className={`w-full min-h-[40px] px-3 py-2 rounded-[10px] flex items-center justify-between gap-3 text-left transition-colors ${
-                selectedWalletId === 'all'
-                  ? 'bg-[#F1F5F9] text-cashly-ink font-semibold'
-                  : 'text-[#475569] hover:bg-[#F8FAFC]'
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="text-xs leading-snug whitespace-normal break-words">Semua Dompet</div>
-                <div className="text-[10.5px] font-normal text-cashly-muted">
-                  Gabungan {liquidWalletCount} dompet
-                </div>
-              </div>
-              {selectedWalletId === 'all' && (
-                <Check className="w-4 h-4 text-primary-700 shrink-0" aria-hidden="true" />
+            <div className="text-[12px] text-[#64748B] font-num mt-0.5 truncate">
+              {monthStats.hasBudget ? (
+                <>
+                  {formatRupiah(monthStats.totalOut)} / {formatRupiah(monthStats.totalBudget)}
+                </>
+              ) : (
+                'Ketuk untuk atur batas anggaran 50/30/20'
               )}
-            </button>
-
-            <div className="h-px bg-[#F1F5F9] my-1" />
-
-            {wallets.map((w) => {
-              const active = selectedWalletId === w.id
-              return (
-                <button
-                  key={w.id}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => {
-                    setSelectedWalletId(w.id)
-                    setWalletMenuOpen(false)
-                  }}
-                  className={`w-full min-h-[40px] px-3 py-2 rounded-[10px] flex items-center justify-between gap-3 text-left transition-colors ${
-                    active
-                      ? 'bg-[#F1F5F9] text-cashly-ink font-semibold'
-                      : 'text-[#475569] hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs leading-snug whitespace-normal break-words">{w.nama}</div>
-                    <div className="text-[10.5px] font-normal text-cashly-muted">
-                      {WALLET_TYPE_LABELS[w.tipe]}
-                    </div>
-                  </div>
-                  {active && (
-                    <Check className="w-4 h-4 text-primary-700 shrink-0" aria-hidden="true" />
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Lower cashflow strip cleanly separated below divider with ZERO chart overlap */}
-        <div className="grid grid-cols-2 gap-3 px-5 py-3.5 border-t border-white/15 bg-black/10 rounded-b-[22px]">
-          <div>
-            <div className="text-[11px] text-[#A4D8CA]">Masuk hari ini</div>
-            <div className="font-num text-sm font-semibold text-[#6EE7B7] mt-0.5">
-              +{formatRupiah(todayStats.masuk)}
             </div>
+            <MotionProgressBar
+              percent={monthStats.hasBudget ? monthStats.budgetPct : 0}
+              className="h-[6px] mt-2"
+              barClassName={
+                monthStats.budgetPct >= 90
+                  ? 'bg-gradient-to-r from-[#D97706] to-[#F59E0B]'
+                  : 'bg-gradient-to-r from-[#059669] to-[#10B981]'
+              }
+            />
           </div>
-          <div>
-            <div className="text-[11px] text-[#A4D8CA]">Keluar hari ini</div>
-            <div className="font-num text-sm font-semibold text-rose-200 mt-0.5">
-              -{formatRupiah(todayStats.keluar)}
-            </div>
-          </div>
-        </div>
-      </section>
+          <ChevronRight className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
+        </Link>
+      </motion.div>
 
-      {/* Elevated 4-Icon Shortcut Card matching Reference Image 6 */}
-      <section aria-label="Pintasan utama" className="cashly-card px-2.5 py-4">
-        <div className="grid grid-cols-4 gap-1.5">
-          <button
-            type="button"
-            onClick={() => openQuickTx('masuk')}
-            className="flex flex-col items-center gap-2 py-0.5 group"
-          >
-            <span className="w-12 h-12 rounded-full bg-[#E3FAEE] text-[#059669] group-hover:scale-105 flex items-center justify-center transition-transform">
-              <ArrowUp className="w-5 h-5 stroke-[2.4]" aria-hidden="true" />
-            </span>
-            <span className="text-[11px] font-medium text-cashly-ink text-center leading-tight">
-              Tambah
-              <br />
-              Pemasukan
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openQuickTx('keluar')}
-            className="flex flex-col items-center gap-2 py-0.5 group"
-          >
-            <span className="w-12 h-12 rounded-full bg-[#FFE4E6] text-[#F43F5E] group-hover:scale-105 flex items-center justify-center transition-transform">
-              <ArrowDown className="w-5 h-5 stroke-[2.4]" aria-hidden="true" />
-            </span>
-            <span className="text-[11px] font-medium text-cashly-ink text-center leading-tight">
-              Tambah
-              <br />
-              Pengeluaran
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openQuickTx('transfer')}
-            className="flex flex-col items-center gap-2 py-0.5 group"
-          >
-            <span className="w-12 h-12 rounded-full bg-[#E3F7F1] text-[#055A4B] group-hover:scale-105 flex items-center justify-center transition-transform">
-              {/* Crisp filled paper plane icon matching Reference Image 6 */}
-              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
-                <path d="M21.426 2.574a1.25 1.25 0 0 0-1.318-.282L2.883 8.918a1.25 1.25 0 0 0 .06 2.345l6.522 2.273 2.272 6.522a1.25 1.25 0 0 0 2.345.06l6.626-17.226a1.25 1.25 0 0 0-.282-1.318ZM10.9 12.1l6.17-5.17-4.53 6.81-1.64-1.64Z" />
-              </svg>
-            </span>
-            <span className="text-[11px] font-medium text-cashly-ink text-center leading-tight">
-              Transfer
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMoreOpen(true)}
-            className="flex flex-col items-center gap-2 py-0.5 group"
-          >
-            <span className="w-12 h-12 rounded-full bg-[#E3F7F1] text-[#055A4B] group-hover:scale-105 flex items-center justify-center transition-transform">
-              {/* Crisp solid 4-square grid icon matching Reference Image 6 */}
-              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
-                <rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2" />
-                <rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2" />
-                <rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2" />
-                <rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2" />
-              </svg>
-            </span>
-            <span className="text-[11px] font-medium text-cashly-ink text-center leading-tight">
-              Lainnya
-            </span>
-          </button>
-        </div>
-      </section>
-
-      {/* Transaksi Terbaru (Clean minimal: Title + Date/Day only; tap row for full detail) */}
-      <section className="space-y-2.5">
+      {/* Transaksi Terbaru Section (Exact FigCraft 01 — Zero AI Badges!) */}
+      <section aria-label="Transaksi terbaru" className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
-          <h2 className="font-heading text-[15px] font-semibold text-cashly-ink">
-            Transaksi Terbaru
-          </h2>
+          <h2 className="font-heading text-[16px] font-bold text-[#0F1B24]">Transaksi Terbaru</h2>
           <Link
             to="/transaksi"
-            className="text-xs font-semibold text-primary-700 hover:text-primary-900 hover:underline py-1"
+            className="text-[12.5px] font-semibold text-[#047857] hover:text-[#035444] inline-flex items-center gap-0.5"
           >
             Lihat Semua
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="cashly-card px-4 py-1">
+        <div className="v3-glass-card px-3.5 py-1.5 divide-y divide-[#EDF5F2]">
           {recentTx.length === 0 ? (
-            <div className="py-7 text-center space-y-3">
-              <p className="font-heading text-sm font-semibold text-cashly-ink">
-                Belum ada transaksi tercatat
-              </p>
-              <p className="text-xs text-cashly-muted">
-                Mulai catat pengeluaran atau pemasukan pertamamu lewat Rupera AI.
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate('/ai')}
-                className="min-h-[42px] px-4 rounded-xl emerald-cta text-white text-xs font-semibold"
-              >
-                Catat Lewat Chat
-              </button>
+            <div className="py-6 text-center text-xs text-cashly-muted">
+              Belum ada transaksi. Ketuk tombol <strong>+</strong> untuk mulai mencatat.
             </div>
           ) : (
-            <div className="divide-y divide-[#EDF2F5]">
-              {recentTx.map((tx) => {
-                const cat = categories.find((c) => c.id === tx.category_id)
-                return (
-                  <button
-                    key={tx.id}
-                    type="button"
-                    onClick={() => setDetailTx(tx)}
-                    className="w-full flex items-center justify-between gap-3 py-3.5 text-left hover:bg-[#F8FAFC]/80 -mx-1 px-1 rounded-xl transition-colors"
+            recentTx.map((tx) => {
+              const cat = categories.find((c) => c.id === tx.category_id)
+              const iconSrc = pickTx3DIcon(tx, cat?.nama || '')
+              const isIn = tx.tipe === 'masuk'
+              const isOut = tx.tipe === 'keluar'
+              return (
+                <motion.button
+                  key={tx.id}
+                  type="button"
+                  whileTap={{ scale: 0.985 }}
+                  transition={CALM_SPRING}
+                  onClick={() => setDetailTx(tx)}
+                  className="w-full py-2.5 flex items-center gap-3 text-left hover:bg-[#F4FBF8]/70 rounded-xl px-1 -mx-1 transition-colors"
+                >
+                  <V3Icon3D src={iconSrc} size={38} />
+                  <div className="flex-1 min-w-0">
+                    <div className="font-heading text-[13.5px] font-bold text-[#0F1B24] truncate">
+                      {tx.judul}
+                    </div>
+                    <div className="text-[11.5px] text-[#64748B] truncate mt-0.5">
+                      {formatDateShortLabel(tx.tanggal)} · {cat?.nama || (tx.tipe === 'transfer' ? 'Transfer' : 'Umum')}
+                    </div>
+                  </div>
+                  <div
+                    className={`font-num text-[13.5px] font-bold shrink-0 ${
+                      isIn ? 'text-[#059669]' : isOut ? 'text-[#DC2626]' : 'text-[#0F1B24]'
+                    }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <CategoryBadgeIcon name={cat?.nama || tx.judul} tipe={tx.tipe} />
-                      <div className="min-w-0">
-                        <div className="font-heading font-semibold text-[13.5px] text-cashly-ink truncate">
-                          {tx.judul}
-                        </div>
-                        <div className="text-[11.5px] text-cashly-muted mt-0.5">
-                          {formatDateShortLabel(tx.tanggal)}
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className={`font-num text-[13.5px] font-semibold shrink-0 ${
-                        tx.tipe === 'masuk'
-                          ? 'text-cashly-income'
-                          : tx.tipe === 'keluar'
-                            ? 'text-cashly-expense'
-                            : 'text-cashly-ink'
-                      }`}
-                    >
-                      {tx.tipe === 'masuk' ? '+' : tx.tipe === 'keluar' ? '-' : ''}
-                      {formatRupiah(tx.nominal)}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
+                    {isIn ? '+' : isOut ? '-' : ''}
+                    {formatRupiah(tx.nominal)}
+                  </div>
+                </motion.button>
+              )
+            })
           )}
         </div>
       </section>
 
-      {/* Progres Pengeluaran */}
-      <section className="cashly-card p-5">
-        <div className="flex items-center gap-3.5 mb-5">
-          <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-            <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
-              <circle cx="28" cy="28" r="23" fill="none" stroke="#E8F7F2" strokeWidth="5" />
-              <circle
-                cx="28"
-                cy="28"
-                r="23"
-                fill="none"
-                stroke="#055A4B"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeDasharray={2 * Math.PI * 23}
-                strokeDashoffset={2 * Math.PI * 23 * (1 - dayRingPct / 100)}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-              <span className="text-[10px] font-medium text-cashly-muted">Hari</span>
-              <span className="font-num text-sm font-bold text-cashly-ink">{dayIndex}</span>
-            </div>
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <h2 className="font-heading text-[15px] font-semibold text-cashly-ink">
-              Progres Pengeluaran
-            </h2>
-            <p className="text-xs text-cashly-muted">
-              Hari {dayIndex} dari {totalDays} · {profile.persen_kebutuhan}/{profile.persen_keinginan}/
-              {profile.persen_tabungan}
-            </p>
-          </div>
+      {/* Goals Utama Section (Exact FigCraft 01) */}
+      <section aria-label="Goals utama" className="space-y-2.5">
+        <div className="flex items-center justify-between px-0.5">
+          <h2 className="font-heading text-[16px] font-bold text-[#0F1B24]">Goals Utama</h2>
           <Link
-            to="/budget"
-            className="text-xs font-semibold text-primary-700 hover:underline px-2 py-2"
+            to="/goals"
+            className="text-[12.5px] font-semibold text-[#047857] hover:text-[#035444] inline-flex items-center gap-0.5"
           >
-            Atur
+            Lihat Semua ({goals.length})
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="space-y-3.5">
-          {groupRows.map((row) => {
-            const pct = row.limit > 0 ? Math.round((row.spent / row.limit) * 100) : 0
-            let status = 'Masih aman'
-            if (row.key === 'tabungan' && pct === 0) status = 'Belum ada setoran'
-            else if (pct >= 100) status = 'Melewati batas'
-            else if (pct >= 80) status = 'Mendekati batas'
-
-            return (
-              <div key={row.key}>
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-heading font-semibold text-cashly-ink">{row.label}</span>
-                    <span
-                      className={`text-xs ${
-                        pct >= 100
-                          ? 'text-cashly-expense font-semibold'
-                          : pct >= 80
-                            ? 'text-cashly-warning font-semibold'
-                            : 'text-cashly-muted'
-                      }`}
-                    >
-                      {status}
-                    </span>
+        <motion.div whileTap={TAP_PRESS} transition={CALM_SPRING}>
+          <Link
+            to="/goals"
+            className="v3-glass-card p-3.5 flex items-center gap-3.5 hover:bg-white transition-colors"
+          >
+            <V3Icon3D src="/v3/3d-target.png" size={44} />
+            {primaryGoal ? (
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-heading text-[14.5px] font-bold text-[#0F1B24] truncate">
+                    {primaryGoal.nama}
                   </div>
-                  <span className="font-num font-bold text-cashly-ink">{pct}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-[#EDF2F5] overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      pct >= 100
-                        ? 'bg-cashly-expense'
-                        : pct >= 80
-                          ? 'bg-amber-500'
-                          : row.barColor
-                    }`}
-                    style={{ width: `${Math.min(100, pct)}%` }}
-                  />
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* Aktivitas Bulan Ini (Kalender) */}
-      <section className="cashly-card p-5">
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className="font-heading text-[15px] font-semibold text-cashly-ink">
-            Aktivitas Bulan Ini
-          </h2>
-          <span className="text-xs font-semibold text-cashly-muted">{calendarData.title}</span>
-        </div>
-
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-cashly-muted mb-1.5">
-          {['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'].map((d) => (
-            <div key={d}>{d}</div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1">
-          {calendarData.cells.map((cell, idx) => {
-            if (!cell.day || !cell.iso) {
-              return <div key={`empty-${idx}`} className="min-h-[44px] rounded-xl bg-cashly-bg/60" />
-            }
-            const isToday = cell.iso === todayISO
-            const isSelected = cell.iso === selectedDay
-            const hasActivity = cell.net !== undefined && cell.net !== 0
-            const isPos = (cell.net || 0) > 0
-
-            return (
-              <button
-                key={cell.iso}
-                type="button"
-                onClick={() => setSelectedDay(isSelected ? null : cell.iso!)}
-                aria-label={`Tanggal ${cell.day}${hasActivity ? `, bersih ${formatRupiah(cell.net!)}` : ''}`}
-                aria-pressed={isSelected}
-                className={`min-h-[44px] rounded-xl p-1.5 flex flex-col justify-between text-left transition-colors border ${
-                  isSelected
-                    ? 'border-primary-700 bg-primary-100'
-                    : isToday
-                      ? 'border-primary-400 bg-primary-50'
-                      : hasActivity
-                        ? isPos
-                          ? 'border-emerald-200 bg-emerald-50/70'
-                          : 'border-[#EDF2F5] bg-[#FFF5F5]'
-                        : 'border-transparent bg-cashly-bg/70 hover:bg-primary-50'
-                }`}
-              >
-                <span className="text-[11px] font-semibold text-cashly-ink leading-none">
-                  {cell.day}
-                </span>
-                {hasActivity && (
-                  <span
-                    className={`font-num text-[10px] font-semibold leading-none truncate ${
-                      isPos ? 'text-cashly-income' : 'text-cashly-expense'
-                    }`}
-                  >
-                    {formatCompactRupiah(cell.net!)}
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#DFF7EC] text-[#047857] font-num text-[11.5px] font-bold shrink-0">
+                    {primaryGoalPct}%
                   </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-
-        {selectedDay && (
-          <div className="mt-4 pt-3.5 border-t border-[#EDF2F5]">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-cashly-ink">
-                Catatan {formatDateHeading(selectedDay)}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedDay(null)}
-                className="text-xs text-primary-700 font-semibold hover:underline px-2 py-1"
-              >
-                Tutup
-              </button>
-            </div>
-            {selectedDayTransactions.length === 0 ? (
-              <p className="text-xs text-cashly-muted">Tidak ada transaksi di tanggal ini.</p>
+                </div>
+                <div className="text-[12px] text-[#64748B] font-num mt-0.5 truncate">
+                  {formatRupiah(primaryGoal.terkumpul)} / {formatRupiah(primaryGoal.target)}
+                </div>
+                <MotionProgressBar percent={primaryGoalPct} className="h-[6px] mt-2" />
+              </div>
             ) : (
-              <div className="divide-y divide-[#EDF2F5]">
-                {selectedDayTransactions.map((tx) => (
-                  <button
-                    key={tx.id}
-                    type="button"
-                    onClick={() => setDetailTx(tx)}
-                    className="w-full flex items-center justify-between gap-2 py-2.5 text-xs text-left hover:bg-[#F8FAFC] rounded-lg px-1"
-                  >
-                    <span className="font-semibold text-cashly-ink truncate">{tx.judul}</span>
-                    <span
-                      className={`font-num font-semibold shrink-0 ${
-                        tx.tipe === 'masuk'
-                          ? 'text-cashly-income'
-                          : tx.tipe === 'keluar'
-                            ? 'text-cashly-expense'
-                            : 'text-cashly-ink'
-                      }`}
-                    >
-                      {tx.tipe === 'masuk' ? '+' : tx.tipe === 'keluar' ? '-' : ''}
-                      {formatRupiah(tx.nominal)}
-                    </span>
-                  </button>
-                ))}
+              <div className="flex-1 min-w-0">
+                <div className="font-heading text-[14px] font-bold text-[#0F1B24]">
+                  Buat Target Tabungan Pertamamu
+                </div>
+                <div className="text-[12px] text-[#64748B] mt-0.5">
+                  Pantau dana darurat atau impian jangka panjang di sini
+                </div>
               </div>
             )}
-          </div>
-        )}
+            <ChevronRight className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
+          </Link>
+        </motion.div>
       </section>
 
-      {/* Menu Lainnya Bottom Sheet Modal */}
-      <Modal open={moreOpen} title="Semua Fitur" onClose={() => setMoreOpen(false)}>
-        <div className="grid grid-cols-4 gap-3 pt-1">
-          {MORE_FEATURES.map((item) => {
-            const Icon = item.icon
-            return (
-              <button
+      {/* Collapsible Kalender Arus Kas (Preserves full calendar feature cleanly) */}
+      <section aria-label="Kalender arus kas" className="v3-glass-card p-4">
+        <button
+          type="button"
+          onClick={() => setCalendarOpen((v) => !v)}
+          aria-expanded={calendarOpen}
+          className="w-full flex items-center justify-between gap-2 text-left"
+        >
+          <div>
+            <h2 className="font-heading text-[14.5px] font-bold text-[#0F1B24]">
+              Kalender Arus Kas
+            </h2>
+            <p className="text-[11.5px] text-[#64748B]">{calendarData.title}</p>
+          </div>
+          <span className="w-8 h-8 rounded-full bg-[#E6F7F1] text-[#056350] flex items-center justify-center">
+            <ChevronDown
+              className={`w-4 h-4 transition-transform duration-200 ${calendarOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {calendarOpen && (
+            <motion.div
+              key="cal-body"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={CALM_SPRING}
+              style={{ overflow: 'hidden' }}
+            >
+              <div className="pt-3.5">
+                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-cashly-muted mb-1.5">
+                  {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((d) => (
+                    <div key={d}>{d}</div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {calendarData.cells.map((cell, idx) => {
+                    if (cell.day === null) return <div key={`empty-${idx}`} />
+                    const isToday = cell.iso === todayISO
+                    const isSelected = cell.iso === selectedDay
+                    const hasActivity = typeof cell.net === 'number' && cell.net !== 0
+                    const isPos = (cell.net ?? 0) > 0
+                    return (
+                      <button
+                        key={cell.iso}
+                        type="button"
+                        onClick={() =>
+                          setSelectedDay((prev) => (prev === cell.iso ? null : cell.iso ?? null))
+                        }
+                        className={`min-h-[42px] rounded-xl p-1 flex flex-col justify-between text-left transition-colors border ${
+                          isSelected
+                            ? 'border-[#047857] bg-[#DFF7EC]'
+                            : isToday
+                              ? 'border-[#10B981] bg-[#ECFDF5]'
+                              : hasActivity
+                                ? isPos
+                                  ? 'border-emerald-200 bg-emerald-50/70'
+                                  : 'border-rose-100 bg-rose-50/70'
+                                : 'border-transparent bg-[#F4FBF8]/70 hover:bg-[#E6F7F1]'
+                        }`}
+                      >
+                        <span className="text-[10.5px] font-semibold text-cashly-ink leading-none">
+                          {cell.day}
+                        </span>
+                        {hasActivity && (
+                          <span
+                            className={`font-num text-[9.5px] font-semibold leading-none truncate ${
+                              isPos ? 'text-cashly-income' : 'text-cashly-expense'
+                            }`}
+                          >
+                            {formatCompactRupiah(cell.net!)}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {selectedDay && (
+                  <div className="mt-3.5 pt-3 border-t border-[#E6F2EE]">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-bold text-cashly-ink">
+                        Catatan {formatDateHeading(selectedDay)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDay(null)}
+                        className="text-xs text-[#047857] font-semibold hover:underline px-1.5 py-0.5"
+                      >
+                        Tutup
+                      </button>
+                    </div>
+                    {selectedDayTransactions.length === 0 ? (
+                      <p className="text-xs text-cashly-muted">Tidak ada transaksi di tanggal ini.</p>
+                    ) : (
+                      <div className="divide-y divide-[#EDF5F2]">
+                        {selectedDayTransactions.map((tx) => (
+                          <button
+                            key={tx.id}
+                            type="button"
+                            onClick={() => setDetailTx(tx)}
+                            className="w-full flex items-center justify-between gap-2 py-2 text-xs text-left hover:bg-[#F4FBF8] rounded-lg px-1"
+                          >
+                            <span className="font-semibold text-cashly-ink truncate">{tx.judul}</span>
+                            <span
+                              className={`font-num font-semibold shrink-0 ${
+                                tx.tipe === 'masuk'
+                                  ? 'text-cashly-income'
+                                  : tx.tipe === 'keluar'
+                                    ? 'text-cashly-expense'
+                                    : 'text-cashly-ink'
+                              }`}
+                            >
+                              {tx.tipe === 'masuk' ? '+' : tx.tipe === 'keluar' ? '-' : ''}
+                              {formatRupiah(tx.nominal)}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>
+
+      {/* Menu Lainnya Bottom Sheet Modal (Opsi B — Solid Frost Pearl, zero '+' CTA) */}
+      <Modal open={moreOpen} title="Semua Fitur Rupera" onClose={() => setMoreOpen(false)}>
+        <div className="space-y-4">
+          <motion.div
+            variants={STAGGER_CONTAINER}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-4 gap-2.5 pt-0.5"
+          >
+            {MORE_FEATURES.map((item) => (
+              <motion.button
                 key={item.path}
                 type="button"
+                variants={STAGGER_ITEM}
+                whileTap={{ ...TAP_ICON, transition: { duration: 0.14 } }}
                 onClick={() => {
                   setMoreOpen(false)
                   navigate(item.path)
                 }}
-                className="flex flex-col items-center gap-2 py-2 rounded-2xl hover:bg-cashly-bg transition-colors group"
+                className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-1 rounded-[18px] bg-white hover:bg-[#F4FBF8] border border-[#E2EFEA] shadow-[0_3px_10px_rgba(3,71,56,0.05)] transition-colors"
               >
-                <span
-                  className={`w-12 h-12 rounded-full ${item.bg} ${item.fg} group-hover:scale-105 flex items-center justify-center transition-transform`}
-                >
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="text-[11.5px] font-medium text-cashly-ink text-center leading-tight">
+                <V3Icon3D src={item.icon} size={42} />
+                <span className="text-[11px] font-semibold text-[#0F1B24] text-center leading-tight">
                   {item.label}
                 </span>
-              </button>
-            )
-          })}
+              </motion.button>
+            ))}
+          </motion.div>
+
+          <motion.button
+            type="button"
+            whileTap={TAP_PRESS}
+            transition={CALM_SPRING}
+            onClick={() => {
+              setMoreOpen(false)
+              openQuickTx('keluar')
+            }}
+            className="w-full min-h-[48px] rounded-[15px] v3-btn-emerald text-white font-heading font-semibold text-[13.5px]"
+          >
+            Catat Transaksi Cepat
+          </motion.button>
         </div>
       </Modal>
 
@@ -866,14 +698,13 @@ export const DashboardPage: React.FC = () => {
         initialType={manualType}
         onClose={() => setManualOpen(false)}
       />
-
+      <ReceiptScanModal open={receiptOpen} onClose={() => setReceiptOpen(false)} />
       <SalaryAllocatorModal
         open={salaryModalOpen}
         initialSalary={salaryModalAmount}
         onClose={() => setSalaryModalOpen(false)}
         onApplied={(msg) => setSalaryNotice(msg)}
       />
-
       <TransactionDetailModal
         tx={detailTx}
         wallets={wallets}

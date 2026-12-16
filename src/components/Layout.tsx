@@ -1,17 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
 import {
-  BarChart2,
   BookOpen,
-  Camera,
-  Home,
   Info,
   MessageSquareText,
   PenLine,
-  Plus,
-  Repeat,
-  User,
-  Wallet as WalletIcon,
   X,
 } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
@@ -21,6 +15,14 @@ import { GuideModal } from './GuideModal'
 import { CashlyLeafBadge } from './BrandMark'
 import { registerOverlay, unregisterOverlay } from '../lib/systemBar'
 import { TransactionType } from '../types'
+import { CALM_SPRING, FADE_FAST, PAGE_TRANSITION, SHEET_SPRING, TAB_SPRING, TAP_ICON, TAP_PRESS } from '../lib/motion'
+
+const NAV_TABS = [
+  { to: '/', label: 'Beranda', icon: '/v3/nav-home.png', isHome: true, end: true },
+  { to: '/dompet', label: 'Dompet', icon: '/v3/nav-wallet.png', isHome: false, end: false },
+  { to: '/laporan', label: 'Laporan', icon: '/v3/nav-chart.png', isHome: false, end: false },
+  { to: '/profil', label: 'Profil', icon: '/v3/nav-user.png', isHome: false, end: false },
+] as const
 
 export const Layout: React.FC = () => {
   const navigate = useNavigate()
@@ -33,6 +35,7 @@ export const Layout: React.FC = () => {
   const [manualType, setManualType] = useState<TransactionType>('keluar')
   const [receiptOpen, setReceiptOpen] = useState(false)
 
+  const isDashboard = location.pathname === '/'
   const isAiPage = location.pathname === '/ai'
 
   useEffect(() => {
@@ -55,294 +58,410 @@ export const Layout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-cashly-bg flex flex-col items-center">
-      <div className="w-full max-w-md lg:max-w-3xl min-h-[100dvh] flex flex-col relative safe-pb-main">
-        {/* Clean Cashly v2 Top Bar seamlessly matching iOS Dynamic Island color */}
-        <header className="sticky top-0 z-30 bg-cashly-bg border-b border-[#EDF2F5] px-4 pb-2.5 safe-pt-header flex items-center justify-between">
+    <div className="min-h-[100dvh] bg-[#E8F6F1] flex flex-col items-center">
+      <div
+        className={`w-full max-w-md lg:max-w-3xl min-h-[100dvh] flex flex-col relative safe-pb-main overflow-x-clip shadow-[0_0_50px_rgba(2,59,49,0.08)] ${
+          isDashboard ? 'v3-bg-beranda' : 'v3-bg-subpage'
+        }`}
+      >
+        {/* Subtle GPU-composited breathing glow behind upper-right celah awan */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-10 w-64 h-64 rounded-full v3-cloud-breath"
+          style={{
+            background: isDashboard
+              ? 'radial-gradient(circle, rgba(167,243,208,0.42) 0%, rgba(16,185,129,0.12) 45%, transparent 72%)'
+              : 'radial-gradient(circle, rgba(167,243,208,0.26) 0%, rgba(16,185,129,0.06) 45%, transparent 72%)',
+          }}
+        />
+
+        {/* v3 Transparent Deep-Emerald Top App Bar */}
+        <header className="relative z-30 px-4 pb-2 safe-pt-header flex items-center justify-between">
           <NavLink
             to="/"
             className="flex items-center gap-2.5 min-h-[42px] pr-2 rounded-xl"
             aria-label="Ke halaman Beranda Rupera"
           >
             <CashlyLeafBadge size="sm" />
-            <span className="font-heading text-[19px] font-bold tracking-tight text-cashly-ink">
+            <span className="font-heading text-[20px] font-bold tracking-tight text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
               Rupera
             </span>
-            {mode === 'local' && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-100 text-primary-700">
+            {mode === 'local' && !isDashboard && (
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white/95">
                 Lokal
               </span>
             )}
           </NavLink>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setGuideOpen(true)}
-              className="w-10 h-10 rounded-full bg-white border border-[#E6EEF0] flex items-center justify-center text-cashly-ink hover:bg-primary-50 active:bg-primary-100 transition-colors"
-              aria-label="Buka panduan penggunaan"
-            >
-              <BookOpen className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setInfoOpen((v) => !v)}
-              aria-expanded={infoOpen}
-              className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors ${
-                infoOpen
-                  ? 'bg-primary-100 border-primary-200 text-primary-700'
-                  : 'bg-white border-[#E6EEF0] text-cashly-ink hover:bg-primary-50'
-              }`}
-              aria-label="Info status aplikasi"
-            >
-              <Info className="w-4 h-4" aria-hidden="true" />
-            </button>
+          <div className="flex items-center gap-2">
+            {isDashboard ? (
+              <>
+                <motion.button
+                  type="button"
+                  whileTap={TAP_ICON}
+                  transition={CALM_SPRING}
+                  onClick={() => setGuideOpen(true)}
+                  className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white hover:bg-white/25"
+                  aria-label="Buka panduan penggunaan"
+                >
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={TAP_ICON}
+                  transition={CALM_SPRING}
+                  onClick={() => setInfoOpen((v) => !v)}
+                  aria-expanded={infoOpen}
+                  className="relative w-10 h-10 rounded-full flex items-center justify-center"
+                  aria-label="Pengingat dan info status aplikasi"
+                >
+                  <img
+                    src="/v3/3d-glass-bell.png"
+                    alt=""
+                    className="w-10 h-10 object-contain drop-shadow-[0_4px_10px_rgba(2,59,49,0.28)]"
+                    draggable={false}
+                  />
+                </motion.button>
+              </>
+            ) : (
+              <>
+                <motion.button
+                  type="button"
+                  whileTap={TAP_ICON}
+                  transition={CALM_SPRING}
+                  onClick={() => setGuideOpen(true)}
+                  className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white hover:bg-white/25"
+                  aria-label="Buka panduan penggunaan"
+                >
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={TAP_ICON}
+                  transition={CALM_SPRING}
+                  onClick={() => setInfoOpen((v) => !v)}
+                  aria-expanded={infoOpen}
+                  className={`w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center transition-colors ${
+                    infoOpen
+                      ? 'bg-white text-[#045243] border-white'
+                      : 'bg-white/15 border-white/25 text-white hover:bg-white/25'
+                  }`}
+                  aria-label="Info status aplikasi"
+                >
+                  <Info className="w-4 h-4" aria-hidden="true" />
+                </motion.button>
+              </>
+            )}
           </div>
         </header>
 
-        {/* Honest local sample banner */}
-        {infoOpen && (
-          <div className="mx-4 mt-3 p-4 rounded-2xl bg-white border border-[#EDF2F5] shadow-card text-xs text-cashly-ink flex items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <p className="font-heading font-semibold text-sm">
-                {mode === 'local' ? 'Mode Lokal dengan Data Contoh' : 'Sinkronisasi Akun Aktif'}
-              </p>
-              <p className="text-cashly-muted leading-relaxed">
-                {mode === 'local'
-                  ? 'Angka awal adalah data contoh agar kamu bisa langsung menguji fitur, atau bersihkan data contoh untuk mulai dari nol.'
-                  : 'Catatan keuanganmu tersimpan aman di akun pribadi dengan enkripsi dan privasi penuh.'}
-              </p>
-              {mode === 'local' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearToEmptyLocal()
-                    setInfoOpen(false)
-                  }}
-                  className="text-xs font-semibold text-primary-700 underline hover:text-primary-900"
-                >
-                  Hapus data contoh dan mulai dari kosong
-                </button>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setInfoOpen(false)}
-              className="w-9 h-9 rounded-full hover:bg-cashly-bg flex items-center justify-center text-cashly-muted shrink-0"
-              aria-label="Tutup informasi"
+        {/* Animated Status / Reminder Glass Banner */}
+        <AnimatePresence initial={false}>
+          {infoOpen && (
+            <motion.div
+              key="info-banner"
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={CALM_SPRING}
+              className="relative z-30 mx-4 mt-1 mb-2 p-4 v3-glass-card text-xs text-cashly-ink flex items-start justify-between gap-3"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        )}
+              <div className="space-y-1.5">
+                <p className="font-heading font-semibold text-sm">
+                  {mode === 'local' ? 'Mode Lokal dengan Data Contoh' : 'Sinkronisasi Akun Aktif'}
+                </p>
+                <p className="text-cashly-muted leading-relaxed">
+                  {mode === 'local'
+                    ? 'Angka awal adalah data contoh agar kamu bisa langsung menguji fitur, atau bersihkan data contoh untuk mulai dari nol.'
+                    : 'Catatan keuanganmu tersimpan aman di akun pribadi dengan enkripsi dan privasi penuh.'}
+                </p>
+                {mode === 'local' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearToEmptyLocal()
+                      setInfoOpen(false)
+                    }}
+                    className="text-xs font-semibold text-primary-700 underline hover:text-primary-900"
+                  >
+                    Hapus data contoh dan mulai dari kosong
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setInfoOpen(false)}
+                className="w-8 h-8 rounded-full hover:bg-cashly-bg flex items-center justify-center text-cashly-muted shrink-0"
+                aria-label="Tutup informasi"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* Main Content */}
-        <main className="flex-1 px-4 pt-4">
-          <Outlet />
+        {/* Smooth Crossfade Main Content (320ms calm glide without competing Y-spring) */}
+        <main className="relative z-10 flex-1 px-4 pt-2">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={PAGE_TRANSITION}
+          >
+            <Outlet />
+          </motion.div>
         </main>
 
-        {/* FAB Quick Action Sheet */}
-        {fabOpen && (
-          <div
-            className="fixed inset-0 z-40 bg-[#0F172A]/45 flex items-end justify-center pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] px-4"
-            onClick={() => setFabOpen(false)}
-            role="presentation"
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Pilih cara mencatat transaksi"
-              className="w-full max-w-sm bg-white rounded-[24px] shadow-modal p-4 space-y-3 border border-[#EDF2F5]"
-              onClick={(e) => e.stopPropagation()}
+        {/* Swipeable Animated FAB Quick Action Sheet (Opsi B — Solid Frost Pearl #F9FDFA) */}
+        <AnimatePresence>
+          {fabOpen && (
+            <motion.div
+              key="fab-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={FADE_FAST}
+              className="fixed inset-0 z-40 bg-[#031E18]/50 backdrop-blur-[2px] flex items-end justify-center pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] px-4"
+              onClick={() => setFabOpen(false)}
+              role="presentation"
             >
-              <div className="flex items-center justify-between px-1">
-                <span className="font-heading text-xs font-semibold text-cashly-muted">
-                  Catat Aktivitas Baru
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setFabOpen(false)}
-                  className="w-9 h-9 rounded-full hover:bg-cashly-bg flex items-center justify-center text-cashly-muted"
-                  aria-label="Tutup menu tambah"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setFabOpen(false)
-                  navigate('/ai')
+              <motion.div
+                key="fab-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Pilih cara mencatat transaksi"
+                initial={{ opacity: 0, y: 32, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 24, scale: 0.97 }}
+                transition={SHEET_SPRING}
+                drag="y"
+                dragConstraints={{ top: 0, bottom: 140 }}
+                dragElastic={0.18}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y > 55 || info.velocity.y > 350) setFabOpen(false)
                 }}
-                className="w-full min-h-[60px] flex items-center gap-3.5 p-3.5 rounded-2xl emerald-cta text-white text-left transition-all"
+                className="w-full max-w-sm bg-[#F9FDFA] rounded-[26px] shadow-[0_20px_50px_rgba(2,44,34,0.26)] p-4 space-y-3 border border-[#D6EBE3]"
+                onClick={(e) => e.stopPropagation()}
               >
-                <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-                  <MessageSquareText className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="font-heading font-semibold text-sm">Catat Lewat Rupera AI</div>
-                  <div className="text-xs text-[#CBECE2]">
-                    Ketik pesan singkat, konfirmasi sebelum tersimpan
-                  </div>
-                </div>
-              </button>
-
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => openManual('keluar')}
-                  className="min-h-[76px] flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-cashly-bg hover:bg-primary-50 border border-[#EDF2F5] transition-colors text-center"
-                >
-                  <span className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center shrink-0">
-                    <PenLine className="w-4 h-4" aria-hidden="true" />
+                <div className="w-10 h-1 rounded-full bg-[#CBD5E1] mx-auto mb-1" aria-hidden="true" />
+                <div className="flex items-center justify-between px-0.5">
+                  <span className="font-heading text-[14.5px] font-bold text-[#0F1B24]">
+                    Catat Aktivitas Baru
                   </span>
-                  <div className="font-heading font-semibold text-xs text-cashly-ink leading-tight">
-                    Manual
-                  </div>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setFabOpen(false)}
+                    className="w-8 h-8 rounded-full bg-[#ECF7F3] hover:bg-[#DFF3EB] flex items-center justify-center text-[#334155] transition-colors"
+                    aria-label="Tutup menu tambah"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
 
-                <button
+                <motion.button
                   type="button"
+                  whileTap={TAP_PRESS}
+                  transition={CALM_SPRING}
                   onClick={() => {
                     setFabOpen(false)
-                    setReceiptOpen(true)
+                    navigate('/ai')
                   }}
-                  className="min-h-[76px] flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-cashly-bg hover:bg-primary-50 border border-[#EDF2F5] transition-colors text-center"
+                  className="w-full min-h-[66px] flex items-center gap-3 p-3 rounded-[18px] v3-btn-emerald text-white text-left"
                 >
-                  <span className="w-9 h-9 rounded-full bg-[#FEF3C7] text-[#B45309] flex items-center justify-center shrink-0">
-                    <Camera className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <div className="font-heading font-semibold text-xs text-cashly-ink leading-tight">
-                    Foto Struk
+                  <img
+                    src="/v3/3d-rupera-ai-mascot.png"
+                    alt=""
+                    draggable={false}
+                    className="w-11 h-11 object-contain shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.22)] select-none"
+                  />
+                  <div className="min-w-0">
+                    <div className="font-heading font-bold text-[13.5px] leading-snug">
+                      Catat Lewat Rupera AI
+                    </div>
+                    <div className="text-[11px] text-[#CBECE2] mt-0.5">
+                      Ketik pesan singkat, cek sebelum tersimpan
+                    </div>
                   </div>
-                </button>
+                </motion.button>
 
-                <button
-                  type="button"
-                  onClick={() => openManual('transfer')}
-                  className="min-h-[76px] flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-cashly-bg hover:bg-primary-50 border border-[#EDF2F5] transition-colors text-center"
-                >
-                  <span className="w-9 h-9 rounded-full bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
-                    <Repeat className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <div className="font-heading font-semibold text-xs text-cashly-ink leading-tight">
-                    Transfer
-                  </div>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <motion.button
+                    type="button"
+                    whileTap={TAP_PRESS}
+                    transition={CALM_SPRING}
+                    onClick={() => openManual('keluar')}
+                    className="min-h-[82px] flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-[16px] bg-white hover:bg-[#F4FBF8] border border-[#E2EFEA] shadow-[0_3px_10px_rgba(3,71,56,0.05)] text-center"
+                  >
+                    <span className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-[#EFFDF7] to-[#CBEFE2] border border-[#B4E6D4] shadow-[0_3px_8px_rgba(6,122,92,0.12)] text-[#057A5C] flex items-center justify-center shrink-0">
+                      <PenLine className="w-[18px] h-[18px]" aria-hidden="true" />
+                    </span>
+                    <div className="font-heading font-semibold text-[11.5px] text-[#0F1B24] leading-tight">
+                      Manual
+                    </div>
+                  </motion.button>
 
-        {/* Flush White Bottom Navigation Bar matching Cashly v2 FigCraft */}
+                  <motion.button
+                    type="button"
+                    whileTap={TAP_PRESS}
+                    transition={CALM_SPRING}
+                    onClick={() => {
+                      setFabOpen(false)
+                      setReceiptOpen(true)
+                    }}
+                    className="min-h-[82px] flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-[16px] bg-white hover:bg-[#F4FBF8] border border-[#E2EFEA] shadow-[0_3px_10px_rgba(3,71,56,0.05)] text-center"
+                  >
+                    <img
+                      src="/v3/3d-scan-struk.png"
+                      alt=""
+                      draggable={false}
+                      className="w-10 h-10 object-contain drop-shadow-[0_3px_8px_rgba(5,99,80,0.14)] select-none"
+                    />
+                    <div className="font-heading font-semibold text-[11.5px] text-[#0F1B24] leading-tight">
+                      Foto Struk
+                    </div>
+                  </motion.button>
+
+                  <motion.button
+                    type="button"
+                    whileTap={TAP_PRESS}
+                    transition={CALM_SPRING}
+                    onClick={() => openManual('transfer')}
+                    className="min-h-[82px] flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-[16px] bg-white hover:bg-[#F4FBF8] border border-[#E2EFEA] shadow-[0_3px_10px_rgba(3,71,56,0.05)] text-center"
+                  >
+                    <img
+                      src="/v3/3d-transfer.png"
+                      alt=""
+                      draggable={false}
+                      className="w-10 h-10 object-contain drop-shadow-[0_3px_8px_rgba(5,99,80,0.14)] select-none"
+                    />
+                    <div className="font-heading font-semibold text-[11.5px] text-[#0F1B24] leading-tight">
+                      Transfer
+                    </div>
+                  </motion.button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Exact Dashboard 01 3D Glass Bottom Navigation Bar with Motion layoutId */}
         <nav
           aria-label="Navigasi utama"
-          className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#EDF2F5] shadow-nav safe-pb-dock"
+          className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-[#E6F4EE] shadow-[0_-6px_22px_rgba(5,150,105,0.08)] safe-pb-dock"
         >
-          <div className="w-full max-w-md lg:max-w-3xl mx-auto px-2 pt-2 grid grid-cols-5 items-center">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center min-h-[48px] rounded-xl text-[11px] transition-colors ${
-                  isActive
-                    ? 'text-primary-700 font-semibold'
-                    : 'text-[#94A3B8] hover:text-cashly-ink font-medium'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Home
-                    className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
-                    aria-hidden="true"
-                  />
-                  <span>Beranda</span>
-                </>
-              )}
-            </NavLink>
+          <div className="w-full max-w-md lg:max-w-3xl mx-auto px-2.5 pt-2 grid grid-cols-5 items-center">
+            {NAV_TABS.slice(0, 2).map((tab) => (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className="relative flex flex-col items-center justify-center min-h-[54px] rounded-[18px] px-1"
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="v3-bottom-nav-pill"
+                        transition={TAB_SPRING}
+                        className="absolute inset-x-1 inset-y-0 rounded-[18px] bg-[#DFF7EC]"
+                      />
+                    )}
+                    <motion.img
+                      src={tab.icon}
+                      alt=""
+                      draggable={false}
+                      animate={{ scale: isActive ? 1.07 : 1, y: isActive ? -1 : 0 }}
+                      transition={CALM_SPRING}
+                      className={`relative z-10 w-[26px] h-[26px] object-contain mb-0.5 select-none ${
+                        isActive
+                          ? tab.isHome
+                            ? 'drop-shadow-[0_3px_6px_rgba(5,150,105,0.2)]'
+                            : 'v3-nav-icon-emerald drop-shadow-[0_3px_6px_rgba(5,150,105,0.2)]'
+                          : tab.isHome
+                          ? 'v3-nav-home-inactive drop-shadow-[0_2px_5px_rgba(15,23,42,0.1)]'
+                          : 'drop-shadow-[0_2px_5px_rgba(15,23,42,0.1)]'
+                      }`}
+                    />
+                    <span
+                      className={`relative z-10 text-[11px] leading-tight ${
+                        isActive ? 'text-[#047857] font-semibold' : 'text-[#475569] font-medium'
+                      }`}
+                    >
+                      {tab.label}
+                    </span>
+                  </>
+                )}
+              </NavLink>
+            ))}
 
-            <NavLink
-              to="/dompet"
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center min-h-[48px] rounded-xl text-[11px] transition-colors ${
-                  isActive
-                    ? 'text-primary-700 font-semibold'
-                    : 'text-[#94A3B8] hover:text-cashly-ink font-medium'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <WalletIcon
-                    className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
-                    aria-hidden="true"
-                  />
-                  <span>Dompet</span>
-                </>
-              )}
-            </NavLink>
-
-            <div className="flex justify-center">
-              <button
+            {/* Center 3D Emerald Glass FAB */}
+            <div className="flex justify-center -mt-3">
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.91 }}
+                transition={CALM_SPRING}
                 onClick={() => setFabOpen((v) => !v)}
                 aria-expanded={fabOpen}
-                className="w-12 h-12 rounded-full emerald-fab flex items-center justify-center text-white transition-transform hover:scale-[1.03] active:scale-95"
+                className="relative w-[58px] h-[58px] rounded-full flex items-center justify-center focus:outline-none"
                 aria-label={fabOpen ? 'Tutup menu tambah' : 'Tambah transaksi atau buka Rupera AI'}
               >
-                {fabOpen ? (
-                  <X className="w-5 h-5 stroke-[2.4]" aria-hidden="true" />
-                ) : isAiPage ? (
-                  <MessageSquareText className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
+                {isAiPage && !fabOpen ? (
+                  <span className="w-[56px] h-[56px] rounded-full bg-gradient-to-b from-[#2AD2A5] via-[#088667] to-[#01493B] border-2 border-white/60 shadow-[0_8px_18px_rgba(5,150,105,0.34)] flex items-center justify-center text-white">
+                    <MessageSquareText className="w-6 h-6 stroke-[2.2]" aria-hidden="true" />
+                  </span>
                 ) : (
-                  <Plus className="w-6 h-6 stroke-[2.5]" aria-hidden="true" />
+                  <motion.img
+                    src="/v3/fab-plus.png"
+                    alt=""
+                    draggable={false}
+                    animate={{ rotate: fabOpen ? 45 : 0 }}
+                    transition={CALM_SPRING}
+                    className="w-[58px] h-[58px] object-contain drop-shadow-[0_8px_16px_rgba(5,150,105,0.32)] select-none"
+                  />
                 )}
-              </button>
+              </motion.button>
             </div>
 
-            <NavLink
-              to="/laporan"
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center min-h-[48px] rounded-xl text-[11px] transition-colors ${
-                  isActive
-                    ? 'text-primary-700 font-semibold'
-                    : 'text-[#94A3B8] hover:text-cashly-ink font-medium'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <BarChart2
-                    className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
-                    aria-hidden="true"
-                  />
-                  <span>Laporan</span>
-                </>
-              )}
-            </NavLink>
-
-            <NavLink
-              to="/profil"
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center min-h-[48px] rounded-xl text-[11px] transition-colors ${
-                  isActive
-                    ? 'text-primary-700 font-semibold'
-                    : 'text-[#94A3B8] hover:text-cashly-ink font-medium'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <User
-                    className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
-                    aria-hidden="true"
-                  />
-                  <span>Profil</span>
-                </>
-              )}
-            </NavLink>
+            {NAV_TABS.slice(2, 4).map((tab) => (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className="relative flex flex-col items-center justify-center min-h-[54px] rounded-[18px] px-1"
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="v3-bottom-nav-pill"
+                        transition={TAB_SPRING}
+                        className="absolute inset-x-1 inset-y-0 rounded-[18px] bg-[#DFF7EC]"
+                      />
+                    )}
+                    <motion.img
+                      src={tab.icon}
+                      alt=""
+                      draggable={false}
+                      animate={{ scale: isActive ? 1.07 : 1, y: isActive ? -1 : 0 }}
+                      transition={CALM_SPRING}
+                      className={`relative z-10 w-[26px] h-[26px] object-contain mb-0.5 select-none ${
+                        isActive
+                          ? 'v3-nav-icon-emerald drop-shadow-[0_3px_6px_rgba(5,150,105,0.2)]'
+                          : 'drop-shadow-[0_2px_5px_rgba(15,23,42,0.1)]'
+                      }`}
+                    />
+                    <span
+                      className={`relative z-10 text-[11px] leading-tight ${
+                        isActive ? 'text-[#047857] font-semibold' : 'text-[#475569] font-medium'
+                      }`}
+                    >
+                      {tab.label}
+                    </span>
+                  </>
+                )}
+              </NavLink>
+            ))}
           </div>
         </nav>
       </div>

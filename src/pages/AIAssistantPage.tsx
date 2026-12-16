@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'motion/react'
 import {
   AlertCircle,
   Camera,
@@ -17,7 +18,8 @@ import { AntiBoncosWarning, evaluateAntiBoncosWarnings } from '../lib/antiBoncos
 import { AntiBoncosBanner } from '../components/AntiBoncosBanner'
 import { ManualTxModal } from '../components/ManualTxModal'
 import { ReceiptScanModal } from '../components/ReceiptScanModal'
-import { CashlyBotMascot } from '../components/BrandMark'
+import { V3Icon3D } from '../components/MotionPrimitives'
+import { CALM_SPRING, STAGGER_CONTAINER, STAGGER_ITEM, TAP_ICON, TAP_PRESS } from '../lib/motion'
 
 const RECOMMENDED_PROMPTS = [
   { label: 'Atur anggaran bulan ini dari gaji 5jt', text: 'Atur anggaran bulan ini dari gaji 5jt' },
@@ -553,63 +555,94 @@ export const AIAssistantPage: React.FC = () => {
 
   return (
     <div className="flex flex-col ai-chat-shell">
-      {/* Header matching 08 - Cashly AI v2 */}
+      {/* Header matching FigCraft 11-13 (Clean, ZERO Beta badge) */}
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink truncate">Rupera AI</h1>
+          <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)] truncate">
+            Rupera AI
+          </h1>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] font-medium text-cashly-muted bg-white border border-[#EDF2F5] px-2.5 py-1 rounded-full">
-            <b className="font-num font-semibold text-cashly-ink">{aiDailyUsed}</b>/{aiDailyLimit}
+          <span className="text-[11px] font-medium text-white/90 bg-white/15 backdrop-blur-md border border-white/25 px-2.5 py-1 rounded-full">
+            <b className="font-num font-semibold text-white">{aiDailyUsed}</b>/{aiDailyLimit}
           </span>
-          <button
+          <motion.button
             type="button"
+            whileTap={TAP_ICON}
+            transition={CALM_SPRING}
             onClick={clearAIChat}
-            className="w-9 h-9 rounded-full bg-white border border-[#E6EEF0] text-cashly-muted hover:text-primary-700 hover:bg-primary-50 flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white hover:bg-white/25 flex items-center justify-center transition-colors"
             aria-label="Mulai percakapan baru"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </motion.button>
         </div>
       </div>
 
       {/* Interactive Welcome Stage OR Active Conversation */}
       <div className="flex-1 overflow-y-auto space-y-3 pr-0.5 pb-3">
         {!hasUserMessages ? (
-          <div className="flex flex-col items-center pt-2 pb-2">
-            {/* Pure-Vector Friendly Cashly AI Mascot */}
-            <CashlyBotMascot size={104} />
+          <div className="flex flex-col items-center pt-1 pb-2">
+            {/* Authentic 3D Liquid Glass Robot Mascot from repov3.figcraft */}
+            <motion.img
+              src="/v3/3d-rupera-ai-mascot.png"
+              alt="Rupera AI"
+              draggable={false}
+              initial={{ opacity: 0, scale: 0.88, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={CALM_SPRING}
+              className="w-[110px] h-[110px] object-contain drop-shadow-[0_12px_24px_rgba(2,59,49,0.22)] v3-orb-bob select-none"
+            />
 
-            {/* Friendly Greeting Bubble */}
-            <div className="mt-4 w-full max-w-[330px] rounded-[20px] bg-[#EEF4F7] px-5 py-4 text-center">
-              <p className="font-heading font-semibold text-[14.5px] text-cashly-ink">
+            {/* Clean Greeting Text matching FigCraft 11 */}
+            <div className="mt-3 w-full max-w-[330px] text-center px-2">
+              <p className="font-heading font-bold text-[19px] text-[#05332A]">
                 Halo! Aku Rupera AI
               </p>
-              <p className="text-[13px] text-cashly-muted mt-1 leading-relaxed">
-                Ada yang bisa aku bantu hari ini? Catat transaksi, susun anggaran otomatis, atau tanyakan saran keuanganmu.
+              <p className="text-[12.5px] text-[#335B53] mt-1 leading-relaxed">
+                Catat transaksi, susun anggaran otomatis, atau tanyakan saran keuanganmu.
               </p>
             </div>
 
-            {/* Rekomendasi Pertanyaan Interactive Cards */}
-            <div className="mt-6 w-full space-y-2.5">
-              <h2 className="font-heading text-[13.5px] font-semibold text-cashly-ink px-1">
+            {/* Rekomendasi Pertanyaan Interactive Glass Cards */}
+            <div className="mt-5 w-full space-y-2.5">
+              <h2 className="font-heading text-[14px] font-bold text-[#0F1B24] px-1">
                 Rekomendasi Pertanyaan
               </h2>
-              <div className="space-y-2">
-                {RECOMMENDED_PROMPTS.map((item) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    disabled={aiSending}
-                    onClick={() => void submitPrompt(item.text)}
-                    className="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-white border border-[#EDF2F5] shadow-card hover:border-primary-200 hover:bg-primary-50/60 flex items-center justify-between gap-3 text-left transition-colors"
-                  >
-                    <span className="text-[13px] font-medium text-cashly-ink">{item.label}</span>
-                    <ChevronRight className="w-4 h-4 text-cashly-muted shrink-0" aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
+              <motion.div
+                variants={STAGGER_CONTAINER}
+                initial="hidden"
+                animate="show"
+                className="space-y-2.5"
+              >
+                {RECOMMENDED_PROMPTS.map((item, idx) => {
+                  const recIcons = [
+                    '/v3/3d-pie.png',
+                    '/v3/3d-target.png',
+                    '/v3/3d-bar-stat-orb.png',
+                    '/v3/3d-cat-1.png',
+                  ]
+                  return (
+                    <motion.button
+                      key={item.label}
+                      type="button"
+                      variants={STAGGER_ITEM}
+                      whileTap={TAP_PRESS}
+                      transition={CALM_SPRING}
+                      disabled={aiSending}
+                      onClick={() => void submitPrompt(item.text)}
+                      className="w-full min-h-[54px] px-3.5 py-2.5 v3-glass-card hover:bg-white flex items-center justify-between gap-3 text-left transition-colors"
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <V3Icon3D src={recIcons[idx % recIcons.length]} size={36} />
+                        <span className="text-[13px] font-semibold text-cashly-ink">{item.label}</span>
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-cashly-muted shrink-0" aria-hidden="true" />
+                    </motion.button>
+                  )
+                })}
+              </motion.div>
             </div>
           </div>
         ) : (
@@ -620,16 +653,22 @@ export const AIAssistantPage: React.FC = () => {
               msg.status !== 'info' &&
               Boolean((msg.drafts && msg.drafts.length > 0) || msg.budgetPlan)
             return (
-              <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+              <motion.div
+                key={msg.id}
+                initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={CALM_SPRING}
+                className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+              >
                 <div
                   className={`${
                     hasInteractiveCard ? 'w-full max-w-full' : 'max-w-[90%]'
-                  } min-w-0 overflow-hidden rounded-[20px] ${
+                  } min-w-0 overflow-hidden rounded-[22px] ${
                     hasInteractiveCard ? 'px-3.5 py-3' : 'px-4 py-3'
                   } text-sm leading-relaxed ${
                     isUser
-                      ? 'bg-primary-700 text-white rounded-br-md shadow-sm'
-                      : 'bg-white text-cashly-ink border border-[#EDF2F5] shadow-card rounded-bl-md'
+                      ? 'v3-btn-emerald text-white rounded-br-md'
+                      : 'v3-glass-card text-cashly-ink rounded-bl-md'
                   }`}
                 >
                   <div className="whitespace-pre-line">
@@ -666,7 +705,7 @@ export const AIAssistantPage: React.FC = () => {
                     </button>
                   )}
                 </div>
-              </div>
+              </motion.div>
             )
           })
         )}

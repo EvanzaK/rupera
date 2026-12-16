@@ -29,6 +29,7 @@ import { ManualTxModal } from '../components/ManualTxModal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { TransactionDetailModal } from '../components/TransactionDetailModal'
 import { CategoryBadgeIcon } from '../components/BrandMark'
+import { MotionOrbButton, MotionSegmentedTabs } from '../components/MotionPrimitives'
 import { Transaction } from '../types'
 
 const TIME_TABS: Array<{ key: '7hari' | 'bulan' | 'semua' | 'hari'; label: string }> = [
@@ -181,54 +182,36 @@ export const TransactionsPage: React.FC = () => {
 
   return (
     <div className="space-y-5 pb-6">
-      {/* Header */}
+      {/* Header over Deep Emerald Cloud-Cleft top band (Exact FigCraft 08) */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink">Arus Kas</h1>
-          <p className="text-xs text-cashly-muted mt-0.5">Riwayat pemasukan dan pengeluaranmu</p>
+          <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
+            Arus Kas
+          </h1>
+          <p className="text-xs text-white/80 mt-0.5">Riwayat pemasukan dan pengeluaranmu</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={exportTransactionsCSV}
-            className="w-10 h-10 rounded-full bg-white border border-[#E6EEF0] flex items-center justify-center text-cashly-ink hover:bg-primary-50 transition-colors"
+            className="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-white flex items-center justify-center text-[#045243] shadow-[0_4px_12px_rgba(2,59,49,0.16)] transition-colors"
             aria-label="Ekspor transaksi ke CSV"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={() => setManualOpen(true)}
-            className="w-10 h-10 rounded-full emerald-fab text-white flex items-center justify-center transition-transform hover:scale-105"
-            aria-label="Tambah transaksi manual"
-          >
+          <MotionOrbButton onClick={() => setManualOpen(true)} ariaLabel="Tambah transaksi manual">
             <Plus className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
-          </button>
+          </MotionOrbButton>
         </div>
       </div>
 
-      {/* Period Segmented Pills matching 05 - Arus Kas v2 */}
-      <div className="grid grid-cols-4 gap-2" role="group" aria-label="Filter rentang waktu">
-        {TIME_TABS.map((t) => {
-          const active = timeFilter === t.key
-          return (
-            <button
-              key={t.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setTimeFilter(t.key)}
-              className={`h-9 rounded-full text-xs font-semibold transition-colors ${
-                active
-                  ? 'bg-primary-900 text-white shadow-sm'
-                  : 'bg-[#F1F5F9] text-cashly-muted hover:text-cashly-ink'
-              }`}
-            >
-              {t.label}
-            </button>
-          )
-        })}
-      </div>
+      {/* Motion layoutId Period Segmented Pills matching FigCraft 08 */}
+      <MotionSegmentedTabs
+        options={TIME_TABS.map((t) => ({ value: t.key, label: t.label }))}
+        value={timeFilter}
+        onChange={setTimeFilter}
+      />
 
       {/* Summary Card: Total Pemasukan & Pengeluaran */}
       <section className="cashly-card p-5 space-y-4">

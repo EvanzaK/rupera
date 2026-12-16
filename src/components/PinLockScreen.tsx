@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { Check, Delete } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
 import { Modal } from './Modal'
 import { CashlyLeafBadge } from './BrandMark'
+import { CALM_SPRING, SNAPPY_SPRING } from '../lib/motion'
 
 export const PinLockScreen: React.FC = () => {
   const { verifyAppPin, disableAppPin, signOut } = useCashly()
   const [pin, setPin] = useState('')
   const [error, setError] = useState('')
+  const [shakeCount, setShakeCount] = useState(0)
   const [checking, setChecking] = useState(false)
   const [forgotOpen, setForgotOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -20,6 +23,7 @@ export const PinLockScreen: React.FC = () => {
       setChecking(false)
       if (!ok) {
         setError('PIN salah. Coba lagi.')
+        setShakeCount((c) => c + 1)
         setPin('')
       }
     },
@@ -38,6 +42,7 @@ export const PinLockScreen: React.FC = () => {
         setChecking(false)
         if (!ok && next.length === 6) {
           setError('PIN salah. Coba lagi.')
+          setShakeCount((c) => c + 1)
           setPin('')
         }
       }
@@ -91,22 +96,28 @@ export const PinLockScreen: React.FC = () => {
             Masukkan PIN Anda
           </h1>
 
-          {/* 6 PIN Dots */}
-          <div
+          {/* 6 PIN Dots with wrong-PIN shake */}
+          <motion.div
+            key={shakeCount}
+            animate={shakeCount > 0 ? { x: [0, -10, 10, -7, 7, -3, 0] } : { x: 0 }}
+            transition={{ duration: 0.36, ease: 'easeInOut' }}
             className="mt-6 flex items-center justify-center gap-4"
             aria-label={`PIN terisi ${pin.length} digit`}
           >
-            {[0, 1, 2, 3, 4, 5].map((idx) => (
-              <span
-                key={idx}
-                className={`w-3.5 h-3.5 rounded-full border-[1.6px] transition-all ${
-                  idx < pin.length
-                    ? 'bg-white border-white scale-105'
-                    : 'bg-transparent border-[#7FB9AC]'
-                }`}
-              />
-            ))}
-          </div>
+            {[0, 1, 2, 3, 4, 5].map((idx) => {
+              const filled = idx < pin.length
+              return (
+                <motion.span
+                  key={idx}
+                  animate={{ scale: filled ? 1.15 : 1 }}
+                  transition={SNAPPY_SPRING}
+                  className={`w-3.5 h-3.5 rounded-full border-[1.6px] transition-colors ${
+                    filled ? 'bg-white border-white' : 'bg-transparent border-[#7FB9AC]'
+                  }`}
+                />
+              )
+            })}
+          </motion.div>
 
           {/* Lupa PIN? cleanly positioned right below dots & above numeric keypad */}
           <button
@@ -135,48 +146,56 @@ export const PinLockScreen: React.FC = () => {
         <section aria-label="Papan angka PIN" className="w-full max-w-[292px] mx-auto pt-4">
           <div className="grid grid-cols-3 gap-x-7 gap-y-4 place-items-center">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-              <button
+              <motion.button
                 key={d}
                 type="button"
+                whileTap={{ scale: 0.9 }}
+                transition={CALM_SPRING}
                 disabled={checking}
                 onClick={() => void handleDigit(d)}
-                className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-[#1A665E]/75 to-[#0C4742]/75 border border-[#2D7E75]/70 font-heading text-[24px] font-semibold text-white hover:from-[#21786F] hover:to-[#115751] active:scale-95 flex items-center justify-center transition-all disabled:opacity-50"
+                className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-[#1A665E]/75 to-[#0C4742]/75 border border-[#2D7E75]/70 font-heading text-[24px] font-semibold text-white hover:from-[#21786F] hover:to-[#115751] flex items-center justify-center disabled:opacity-50"
               >
                 {d}
-              </button>
+              </motion.button>
             ))}
 
             {/* Backspace */}
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
+              transition={CALM_SPRING}
               disabled={checking || pin.length === 0}
               onClick={handleBackspace}
               aria-label="Hapus 1 digit PIN"
-              className="w-[74px] h-[74px] rounded-full bg-[#11524E]/65 border border-[#2D7E75]/70 text-white hover:bg-[#196762] active:scale-95 flex items-center justify-center transition-all disabled:opacity-35"
+              className="w-[74px] h-[74px] rounded-full bg-[#11524E]/65 border border-[#2D7E75]/70 text-white hover:bg-[#196762] flex items-center justify-center disabled:opacity-35"
             >
               <Delete className="w-6 h-6" aria-hidden="true" />
-            </button>
+            </motion.button>
 
             {/* 0 */}
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
+              transition={CALM_SPRING}
               disabled={checking}
               onClick={() => void handleDigit('0')}
-              className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-[#1A665E]/75 to-[#0C4742]/75 border border-[#2D7E75]/70 font-heading text-[24px] font-semibold text-white hover:from-[#21786F] hover:to-[#115751] active:scale-95 flex items-center justify-center transition-all disabled:opacity-50"
+              className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-[#1A665E]/75 to-[#0C4742]/75 border border-[#2D7E75]/70 font-heading text-[24px] font-semibold text-white hover:from-[#21786F] hover:to-[#115751] flex items-center justify-center disabled:opacity-50"
             >
               0
-            </button>
+            </motion.button>
 
             {/* Confirm */}
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
+              transition={CALM_SPRING}
               disabled={checking || (pin.length !== 4 && pin.length !== 6)}
               onClick={() => void handleVerify(pin)}
               aria-label="Konfirmasi PIN"
-              className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-[#147863] to-[#095445] border border-[#2E9680]/80 text-white hover:from-[#188C74] hover:to-[#0C6856] active:scale-95 flex items-center justify-center transition-all disabled:opacity-45"
+              className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-[#147863] to-[#095445] border border-[#2E9680]/80 text-white hover:from-[#188C74] hover:to-[#0C6856] flex items-center justify-center disabled:opacity-45"
             >
               <Check className="w-6 h-6 stroke-[2.5]" aria-hidden="true" />
-            </button>
+            </motion.button>
           </div>
         </section>
       </div>

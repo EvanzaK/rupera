@@ -1,10 +1,13 @@
 import React, { useState } from 'react'
-import { Calendar, Plus, Target, Trash2 } from 'lucide-react'
+import { motion } from 'motion/react'
+import { Calendar, Plus, Trash2 } from 'lucide-react'
 import { useCashly } from '../context/CashlyContext'
 import { formatDateReadable, formatRupiah, formatRupiahInput, parseRupiahInput } from '../lib/format'
 import { Goal } from '../types'
 import { Modal } from '../components/Modal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { MotionOrbButton, MotionRingChart, V3Icon3D } from '../components/MotionPrimitives'
+import { STAGGER_CONTAINER, STAGGER_ITEM } from '../lib/motion'
 
 export const GoalsPage: React.FC = () => {
   const { goals, addGoal, updateGoal, deleteGoal } = useCashly()
@@ -76,23 +79,20 @@ export const GoalsPage: React.FC = () => {
     <div className="space-y-5 pb-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="font-heading text-[22px] font-bold text-cashly-ink">Goals</h1>
-          <p className="text-xs text-cashly-muted mt-0.5">
+          <h1 className="font-heading text-[22px] font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)]">
+            Goals
+          </h1>
+          <p className="text-xs text-white/80 mt-0.5">
             Target tabungan dan rencana jangka panjangmu
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="w-10 h-10 rounded-full emerald-fab text-white flex items-center justify-center transition-transform hover:scale-105"
-          aria-label="Buat goal baru"
-        >
+        <MotionOrbButton onClick={() => setModalOpen(true)} ariaLabel="Buat goal baru">
           <Plus className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
-        </button>
+        </MotionOrbButton>
       </div>
 
       {goals.length === 0 ? (
-        <div className="cashly-card p-7 text-center space-y-3">
+        <div className="v3-glass-card p-7 text-center space-y-3">
           <p className="font-heading text-sm font-semibold text-cashly-ink">
             Belum ada goal tabungan
           </p>
@@ -102,13 +102,18 @@ export const GoalsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="min-h-[42px] px-4 rounded-xl emerald-cta text-white text-xs font-semibold"
+            className="min-h-[42px] px-4 rounded-xl v3-btn-emerald text-white text-xs font-semibold"
           >
             Buat Goal Pertama
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <motion.div
+          variants={STAGGER_CONTAINER}
+          initial="hidden"
+          animate="show"
+          className="space-y-4"
+        >
           {goals.map((g) => {
             const pct = g.target > 0 ? Math.min(100, Math.round((g.terkumpul / g.target) * 100)) : 0
             const remaining = Math.max(0, g.target - g.terkumpul)
@@ -121,16 +126,20 @@ export const GoalsPage: React.FC = () => {
                 )
               : 12
             const monthlyRec = Math.ceil(remaining / monthsLeft)
+            const lower = g.nama.toLowerCase()
+            const gIcon = lower.includes('darurat')
+              ? '/v3/abi.png'
+              : lower.includes('rumah') || lower.includes('dp')
+                ? '/v3/nav-home.png'
+                : '/v3/3d-target.png'
 
             return (
-              <article key={g.id} className="cashly-card p-5 space-y-4">
+              <motion.article key={g.id} variants={STAGGER_ITEM} className="v3-glass-card p-5 space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <span className="w-11 h-11 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center shrink-0">
-                      <Target className="w-5 h-5" aria-hidden="true" />
-                    </span>
+                    <V3Icon3D src={gIcon} size={42} />
                     <div>
-                      <h2 className="font-heading font-semibold text-[15px] text-cashly-ink">
+                      <h2 className="font-heading font-bold text-[15px] text-cashly-ink">
                         {g.nama}
                       </h2>
                       <div className="flex items-center gap-1 text-xs text-cashly-muted mt-0.5">
@@ -153,27 +162,9 @@ export const GoalsPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
-                    <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
-                      <circle cx="32" cy="32" r="26" fill="none" stroke="#E8F7F2" strokeWidth="6" />
-                      <circle
-                        cx="32"
-                        cy="32"
-                        r="26"
-                        fill="none"
-                        stroke="#055A4B"
-                        strokeWidth="6"
-                        strokeLinecap="round"
-                        strokeDasharray={2 * Math.PI * 26}
-                        strokeDashoffset={2 * Math.PI * 26 * (1 - pct / 100)}
-                      />
-                    </svg>
-                    <span className="absolute font-num text-xs font-bold text-cashly-ink">
-                      {pct}%
-                    </span>
-                  </div>
+                  <MotionRingChart percent={pct} size={70} strokeWidth={6} />
                   <div className="flex-1 min-w-0">
-                    <div className="font-num text-lg font-bold text-cashly-ink truncate">
+                    <div className="font-num text-[19px] font-bold text-cashly-ink truncate">
                       {formatRupiah(g.terkumpul)}
                     </div>
                     <div className="font-num text-xs text-cashly-muted flex items-center gap-1">
@@ -181,9 +172,9 @@ export const GoalsPage: React.FC = () => {
                       <span>{formatRupiah(g.target)}</span>
                     </div>
                     {remaining > 0 && (
-                      <div className="text-xs text-primary-700 font-medium mt-1.5 flex items-center gap-1 flex-wrap">
+                      <div className="text-xs text-[#047857] font-medium mt-1.5 flex items-center gap-1 flex-wrap">
                         <span>Perlu sisihkan</span>
-                        <span className="font-num font-semibold">{formatRupiah(monthlyRec)}</span>
+                        <span className="font-num font-bold">{formatRupiah(monthlyRec)}</span>
                         <span>/bulan</span>
                       </div>
                     )}
@@ -257,14 +248,14 @@ export const GoalsPage: React.FC = () => {
                       }}
                       className="h-9 px-3.5 rounded-full bg-primary-100 hover:bg-primary-200/70 text-xs font-semibold text-primary-700 transition-colors"
                     >
-                      + Tambah Tabungan
+                      Tambah Tabungan
                     </button>
                   </div>
                 )}
-              </article>
+              </motion.article>
             )
           })}
-        </div>
+        </motion.div>
       )}
 
       <Modal open={modalOpen} title="Buat Goal Baru" onClose={() => setModalOpen(false)}>
