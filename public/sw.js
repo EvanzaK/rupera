@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rupera-shell-v20'
+const CACHE_NAME = 'rupera-shell-v21'
 const CORE_ASSETS = [
   '/',
   '/index.html',
