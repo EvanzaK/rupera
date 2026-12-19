@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import { CashlyProvider, useCashly } from './context/CashlyContext'
 import { Layout } from './components/Layout'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { CashlyLeafBadge } from './components/BrandMark'
 import { PinLockScreen } from './components/PinLockScreen'
+import { SplashScreen } from './components/SplashScreen'
 import { AuthPage } from './pages/AuthPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { WalletsPage } from './pages/WalletsPage'
@@ -23,33 +23,31 @@ import { setBaseSystemBarColor } from './lib/systemBar'
 
 const AppRoutes: React.FC = () => {
   const { loading, isAuthenticated, passwordRecovery, appPinEnabled, pinUnlocked } = useCashly()
+  const [splashDone, setSplashDone] = useState(false)
+
+  const handleSplashComplete = useCallback(() => {
+    setSplashDone(true)
+  }, [])
 
   const isAuthScreen = !loading && (!isAuthenticated || passwordRecovery)
   const isPinScreen = !loading && isAuthenticated && !passwordRecovery && appPinEnabled && !pinUnlocked
 
   useEffect(() => {
-    const color = isPinScreen ? '#06534B' : isAuthScreen ? '#013A31' : '#032C25'
+    const color = !splashDone
+      ? '#022621'
+      : isPinScreen
+        ? '#06534B'
+        : isAuthScreen
+          ? '#013A31'
+          : '#032C25'
     setBaseSystemBarColor(color)
-  }, [isAuthScreen, isPinScreen])
+  }, [splashDone, isAuthScreen, isPinScreen])
 
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-cashly-bg flex flex-col items-center justify-center gap-3" role="status" aria-live="polite">
-        <CashlyLeafBadge size="md" />
-        <span className="text-xs font-semibold text-cashly-muted">Memuat data Rupera...</span>
-      </main>
-    )
-  }
-
-  if (!isAuthenticated || passwordRecovery) {
-    return <AuthPage />
-  }
-
-  if (appPinEnabled && !pinUnlocked) {
-    return <PinLockScreen />
-  }
-
-  return (
+  const content = loading ? null : !isAuthenticated || passwordRecovery ? (
+    <AuthPage />
+  ) : appPinEnabled && !pinUnlocked ? (
+    <PinLockScreen />
+  ) : (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<DashboardPage />} />
@@ -67,6 +65,19 @@ const AppRoutes: React.FC = () => {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+  )
+
+  return (
+    <>
+      {content}
+      {!splashDone && (
+        <SplashScreen
+          dataReady={!loading}
+          isAuthenticated={isAuthenticated && !passwordRecovery && (!appPinEnabled || pinUnlocked)}
+          onComplete={handleSplashComplete}
+        />
+      )}
+    </>
   )
 }
 
