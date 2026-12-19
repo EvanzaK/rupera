@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, ChevronRight, MessageSquareText } from 'lucide-react'
@@ -99,7 +99,6 @@ export const DashboardPage: React.FC = () => {
   const [salaryModalOpen, setSalaryModalOpen] = useState(false)
   const [salaryModalAmount, setSalaryModalAmount] = useState(0)
   const [salaryNotice, setSalaryNotice] = useState('')
-  const walletMenuContainerRef = useRef<HTMLDivElement>(null)
 
   const selectedWallet = useMemo(
     () => (selectedWalletId === 'all' ? null : wallets.find((w) => w.id === selectedWalletId) || null),
@@ -111,27 +110,6 @@ export const DashboardPage: React.FC = () => {
       setSelectedWalletId('all')
     }
   }, [selectedWalletId, wallets])
-
-  useEffect(() => {
-    if (!walletMenuOpen) return
-    const onPointerDown = (e: PointerEvent) => {
-      if (
-        walletMenuContainerRef.current &&
-        !walletMenuContainerRef.current.contains(e.target as Node)
-      ) {
-        setWalletMenuOpen(false)
-      }
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setWalletMenuOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [walletMenuOpen])
 
   const openQuickTx = (type: TransactionType) => {
     setManualType(type)
@@ -329,7 +307,6 @@ export const DashboardPage: React.FC = () => {
         onSelectWallet={setSelectedWalletId}
         walletMenuOpen={walletMenuOpen}
         setWalletMenuOpen={setWalletMenuOpen}
-        walletMenuContainerRef={walletMenuContainerRef}
         liquidWalletCount={liquidWalletCount}
         statusLine={statusLine}
         isNegative={displayedBalance < 0}

@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import {
   ArrowDown,
   ArrowUp,
@@ -12,6 +12,8 @@ import {
   Wallet as WalletIcon,
 } from 'lucide-react'
 import { PrivacyAmount } from './PrivacyAmount'
+import { Modal } from './Modal'
+import { WalletBadgeIcon } from './BrandMark'
 import { Wallet, WalletType } from '../types'
 import { CALM_SPRING, SMOOTH_EASE, TAP_ICON, TAP_PRESS } from '../lib/motion'
 
@@ -32,7 +34,6 @@ interface LiquidGlassSaldoOrbProps {
   onSelectWallet: (id: string) => void
   walletMenuOpen: boolean
   setWalletMenuOpen: React.Dispatch<React.SetStateAction<boolean>>
-  walletMenuContainerRef: React.RefObject<HTMLDivElement>
   liquidWalletCount: number
   statusLine: string
   isNegative: boolean
@@ -48,27 +49,14 @@ export const LiquidGlassSaldoOrb: React.FC<LiquidGlassSaldoOrbProps> = ({
   onSelectWallet,
   walletMenuOpen,
   setWalletMenuOpen,
-  walletMenuContainerRef,
   liquidWalletCount,
   statusLine,
   isNegative,
 }) => {
-  // Prevent background page scroll stealing touch-scroll gestures inside the wallet dropdown on iOS/mobile
-  useEffect(() => {
-    if (!walletMenuOpen || typeof document === 'undefined') return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prevOverflow
-    }
-  }, [walletMenuOpen])
   return (
     <section
-      ref={walletMenuContainerRef}
       aria-label="Ringkasan saldo utama"
-      className={`relative mx-auto w-full max-w-[374px] -mt-1 -mb-5 ${
-        walletMenuOpen ? 'z-40' : 'z-10'
-      }`}
+      className="relative z-10 mx-auto w-full max-w-[374px] -mt-1 -mb-5"
     >
       {/* Main 3D Liquid Glass Capsule — aspect matches 1068x655 asset so content + orb + surplus sit cleanly inside */}
       <motion.div
@@ -213,78 +201,85 @@ export const LiquidGlassSaldoOrb: React.FC<LiquidGlassSaldoOrbProps> = ({
         </div>
       </motion.div>
 
-      {/* Animated Wallet Picker Dropdown (Native inner scroll container + no nominal amounts for clean UX) */}
-      <AnimatePresence>
-        {walletMenuOpen && wallets.length > 0 && (
-          <motion.div
-            key="wallet-dropdown"
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.97 }}
-            transition={SMOOTH_EASE}
-            className="absolute left-0 right-0 mx-auto top-[132px] z-50 w-[min(264px,calc(100%-24px))] rounded-[20px] bg-white text-cashly-ink border border-[#CFE7DE] shadow-[0_18px_42px_rgba(2,59,49,0.24)] overflow-hidden"
+      {/* Wallet Picker Bottom Sheet via Portal Modal — guaranteed 100% native iOS/Android scrolling & zero clipping */}
+      <Modal
+        open={walletMenuOpen && wallets.length > 0}
+        title="Pilih Dompet"
+        onClose={() => setWalletMenuOpen(false)}
+      >
+        <div role="listbox" aria-label="Daftar dompet" className="space-y-1.5">
+          <button
+            type="button"
+            role="option"
+            aria-selected={selectedWalletId === 'all'}
+            onClick={() => {
+              onSelectWallet('all')
+              setWalletMenuOpen(false)
+            }}
+            className={`w-full min-h-[56px] px-3.5 py-2.5 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors ${
+              selectedWalletId === 'all'
+                ? 'bg-[#E6F7F1] border-[#B4E6D4] text-[#045243]'
+                : 'bg-white hover:bg-[#F4FBF8] border-[#E4F0EC] text-[#0F1B24]'
+            }`}
           >
-            <div
-              role="listbox"
-              aria-label="Daftar dompet"
-              onTouchMove={(e) => e.stopPropagation()}
-              onWheel={(e) => e.stopPropagation()}
-              className="max-h-[216px] overflow-y-auto overscroll-contain touch-pan-y p-1.5 space-y-0.5"
-              style={{ WebkitOverflowScrolling: 'touch' }}
-            >
+            <span className="flex items-center gap-3 min-w-0">
+              <span
+                className="w-10 h-10 rounded-full bg-[#DCF5EC] text-[#056350] inline-flex items-center justify-center shrink-0"
+                aria-hidden="true"
+              >
+                <WalletIcon className="w-[18px] h-[18px]" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-heading text-sm font-bold truncate">Semua Dompet</span>
+                <span className="block text-[11.5px] text-cashly-muted truncate">
+                  {liquidWalletCount} dompet likuid aktif
+                </span>
+              </span>
+            </span>
+            {selectedWalletId === 'all' && (
+              <span className="w-6 h-6 rounded-full bg-[#047857] text-white flex items-center justify-center shrink-0">
+                <Check className="w-3.5 h-3.5 stroke-[2.8]" aria-hidden="true" />
+              </span>
+            )}
+          </button>
+
+          {wallets.map((w) => {
+            const active = selectedWalletId === w.id
+            return (
               <button
+                key={w.id}
                 type="button"
                 role="option"
-                aria-selected={selectedWalletId === 'all'}
+                aria-selected={active}
                 onClick={() => {
-                  onSelectWallet('all')
+                  onSelectWallet(w.id)
                   setWalletMenuOpen(false)
                 }}
-                className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left text-xs transition-colors ${
-                  selectedWalletId === 'all'
-                    ? 'bg-[#E6F7F1] text-[#045243] font-semibold'
-                    : 'hover:bg-[#F4FBF8] text-cashly-ink'
+                className={`w-full min-h-[56px] px-3.5 py-2.5 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors ${
+                  active
+                    ? 'bg-[#E6F7F1] border-[#B4E6D4] text-[#045243]'
+                    : 'bg-white hover:bg-[#F4FBF8] border-[#E4F0EC] text-[#0F1B24]'
                 }`}
               >
-                <div className="min-w-0">
-                  <div className="font-semibold truncate">Semua Dompet</div>
-                  <div className="text-[10.5px] text-cashly-muted">{liquidWalletCount} dompet likuid</div>
-                </div>
-                {selectedWalletId === 'all' && (
-                  <Check className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />
+                <span className="flex items-center gap-3 min-w-0">
+                  <WalletBadgeIcon tipe={w.tipe} nama={w.nama} size="sm" />
+                  <span className="min-w-0">
+                    <span className="block font-heading text-sm font-bold truncate">{w.nama}</span>
+                    <span className="block text-[11.5px] text-cashly-muted truncate">
+                      {WALLET_TYPE_LABELS[w.tipe]}
+                    </span>
+                  </span>
+                </span>
+                {active && (
+                  <span className="w-6 h-6 rounded-full bg-[#047857] text-white flex items-center justify-center shrink-0">
+                    <Check className="w-3.5 h-3.5 stroke-[2.8]" aria-hidden="true" />
+                  </span>
                 )}
               </button>
-
-              {wallets.map((w) => {
-                const active = selectedWalletId === w.id
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    role="option"
-                    aria-selected={active}
-                    onClick={() => {
-                      onSelectWallet(w.id)
-                      setWalletMenuOpen(false)
-                    }}
-                    className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left text-xs transition-colors ${
-                      active
-                        ? 'bg-[#E6F7F1] text-[#045243] font-semibold'
-                        : 'hover:bg-[#F4FBF8] text-cashly-ink'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="font-semibold truncate">{w.nama}</div>
-                      <div className="text-[10.5px] text-cashly-muted">{WALLET_TYPE_LABELS[w.tipe]}</div>
-                    </div>
-                    {active && <Check className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />}
-                  </button>
-                )
-              })}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            )
+          })}
+        </div>
+      </Modal>
     </section>
   )
 }
