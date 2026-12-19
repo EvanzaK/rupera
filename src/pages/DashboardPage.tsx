@@ -324,14 +324,12 @@ export const DashboardPage: React.FC = () => {
         privacyMode={privacyMode}
         onTogglePrivacy={togglePrivacyMode}
         wallets={wallets}
-        walletBalances={walletBalances}
         selectedWallet={selectedWallet}
         selectedWalletId={selectedWalletId}
         onSelectWallet={setSelectedWalletId}
         walletMenuOpen={walletMenuOpen}
         setWalletMenuOpen={setWalletMenuOpen}
         walletMenuContainerRef={walletMenuContainerRef}
-        totalLiquidCash={monthStats.totalLiquidCash}
         liquidWalletCount={liquidWalletCount}
         statusLine={statusLine}
         isNegative={displayedBalance < 0}

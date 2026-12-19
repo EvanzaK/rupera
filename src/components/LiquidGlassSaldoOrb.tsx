@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import {
@@ -13,7 +13,6 @@ import {
 } from 'lucide-react'
 import { PrivacyAmount } from './PrivacyAmount'
 import { Wallet, WalletType } from '../types'
-import { formatRupiah } from '../lib/format'
 import { CALM_SPRING, SMOOTH_EASE, TAP_ICON, TAP_PRESS } from '../lib/motion'
 
 const WALLET_TYPE_LABELS: Record<WalletType, string> = {
@@ -28,14 +27,12 @@ interface LiquidGlassSaldoOrbProps {
   privacyMode: boolean
   onTogglePrivacy: () => void
   wallets: Wallet[]
-  walletBalances: Record<string, number>
   selectedWallet: Wallet | null
   selectedWalletId: string
   onSelectWallet: (id: string) => void
   walletMenuOpen: boolean
   setWalletMenuOpen: React.Dispatch<React.SetStateAction<boolean>>
   walletMenuContainerRef: React.RefObject<HTMLDivElement>
-  totalLiquidCash: number
   liquidWalletCount: number
   statusLine: string
   isNegative: boolean
@@ -46,18 +43,25 @@ export const LiquidGlassSaldoOrb: React.FC<LiquidGlassSaldoOrbProps> = ({
   privacyMode,
   onTogglePrivacy,
   wallets,
-  walletBalances,
   selectedWallet,
   selectedWalletId,
   onSelectWallet,
   walletMenuOpen,
   setWalletMenuOpen,
   walletMenuContainerRef,
-  totalLiquidCash,
   liquidWalletCount,
   statusLine,
   isNegative,
 }) => {
+  // Prevent background page scroll stealing touch-scroll gestures inside the wallet dropdown on iOS/mobile
+  useEffect(() => {
+    if (!walletMenuOpen || typeof document === 'undefined') return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [walletMenuOpen])
   return (
     <section
       ref={walletMenuContainerRef}
@@ -209,19 +213,24 @@ export const LiquidGlassSaldoOrb: React.FC<LiquidGlassSaldoOrbProps> = ({
         </div>
       </motion.div>
 
-      {/* Animated Wallet Picker Dropdown (Centered via layout wrapper so Motion transform never overrides translateX) */}
+      {/* Animated Wallet Picker Dropdown (Native inner scroll container + no nominal amounts for clean UX) */}
       <AnimatePresence>
         {walletMenuOpen && wallets.length > 0 && (
-          <div className="absolute inset-x-0 top-[132px] z-50 flex justify-center px-4 pointer-events-none">
-            <motion.div
-              key="wallet-dropdown"
+          <motion.div
+            key="wallet-dropdown"
+            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+            transition={SMOOTH_EASE}
+            className="absolute left-0 right-0 mx-auto top-[132px] z-50 w-[min(264px,calc(100%-24px))] rounded-[20px] bg-white text-cashly-ink border border-[#CFE7DE] shadow-[0_18px_42px_rgba(2,59,49,0.24)] overflow-hidden"
+          >
+            <div
               role="listbox"
               aria-label="Daftar dompet"
-              initial={{ opacity: 0, y: -6, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.97 }}
-              transition={SMOOTH_EASE}
-              className="pointer-events-auto w-full max-w-[276px] max-h-[260px] overflow-y-auto overscroll-contain rounded-[20px] bg-white text-cashly-ink border border-[#CFE7DE] shadow-[0_18px_42px_rgba(2,59,49,0.24)] p-1.5 space-y-0.5"
+              onTouchMove={(e) => e.stopPropagation()}
+              onWheel={(e) => e.stopPropagation()}
+              className="max-h-[216px] overflow-y-auto overscroll-contain touch-pan-y p-1.5 space-y-0.5"
+              style={{ WebkitOverflowScrolling: 'touch' }}
             >
               <button
                 type="button"
@@ -241,16 +250,12 @@ export const LiquidGlassSaldoOrb: React.FC<LiquidGlassSaldoOrbProps> = ({
                   <div className="font-semibold truncate">Semua Dompet</div>
                   <div className="text-[10.5px] text-cashly-muted">{liquidWalletCount} dompet likuid</div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="font-num text-[11px] font-semibold">
-                    {privacyMode ? '••••' : formatRupiah(totalLiquidCash)}
-                  </span>
-                  {selectedWalletId === 'all' && <Check className="w-3.5 h-3.5 text-[#047857]" />}
-                </div>
+                {selectedWalletId === 'all' && (
+                  <Check className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />
+                )}
               </button>
 
               {wallets.map((w) => {
-                const bal = walletBalances[w.id] ?? Number(w.saldo_awal) ?? 0
                 const active = selectedWalletId === w.id
                 return (
                   <button
@@ -272,17 +277,12 @@ export const LiquidGlassSaldoOrb: React.FC<LiquidGlassSaldoOrbProps> = ({
                       <div className="font-semibold truncate">{w.nama}</div>
                       <div className="text-[10.5px] text-cashly-muted">{WALLET_TYPE_LABELS[w.tipe]}</div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className={`font-num text-[11px] font-semibold ${bal < 0 ? 'text-cashly-expense' : ''}`}>
-                        {privacyMode ? '••••' : formatRupiah(bal)}
-                      </span>
-                      {active && <Check className="w-3.5 h-3.5 text-[#047857]" />}
-                    </div>
+                    {active && <Check className="w-4 h-4 text-[#047857] shrink-0" aria-hidden="true" />}
                   </button>
                 )
               })}
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </section>
