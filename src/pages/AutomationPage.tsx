@@ -368,17 +368,23 @@ export const AutomationPage: React.FC = () => {
               </select>
             </div>
           </div>
-          <div>
+          <div className="min-w-0">
             <label htmlFor="rec-date" className="block text-xs font-semibold text-cashly-muted mb-1">
               Jadwal berikutnya
             </label>
-            <input
-              id="rec-date"
-              type="date"
-              value={tanggalBerikutnya}
-              onChange={(e) => setTanggalBerikutnya(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-cashly-border bg-cashly-bg text-sm"
-            />
+            <div className="relative w-full min-w-0 overflow-hidden rounded-xl">
+              <input
+                id="rec-date"
+                type="date"
+                value={tanggalBerikutnya}
+                onChange={(e) => setTanggalBerikutnya(e.target.value)}
+                className="date-input-field pl-3.5 pr-10 rounded-xl border border-cashly-border bg-cashly-bg text-sm text-cashly-ink focus:border-primary-700 focus:bg-white"
+              />
+              <Calendar
+                className="w-4 h-4 text-cashly-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
           </div>
           {formError && (
             <div

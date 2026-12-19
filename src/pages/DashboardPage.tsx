@@ -343,7 +343,7 @@ export const DashboardPage: React.FC = () => {
         variants={QUICK_ACTION_CONTAINER}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-5 gap-1.5 pt-1"
+        className="grid grid-cols-5 gap-1 sm:gap-1.5 pt-1"
       >
         {quickActions.map((act) => (
           <motion.button
@@ -353,15 +353,15 @@ export const DashboardPage: React.FC = () => {
             whileHover={{ y: -2, transition: { duration: 0.18 } }}
             whileTap={{ scale: 0.91, transition: { duration: 0.14 } }}
             onClick={act.onClick}
-            className="flex flex-col items-center gap-1.5 py-1 rounded-2xl focus:outline-none"
+            className="flex flex-col items-center gap-1.5 py-1 min-w-0 rounded-2xl focus:outline-none"
           >
             <img
               src={act.icon}
               alt=""
               draggable={false}
-              className="w-[52px] h-[52px] object-contain drop-shadow-[0_6px_12px_rgba(3,71,56,0.16)] select-none"
+              className="w-[48px] h-[48px] min-[390px]:w-[52px] min-[390px]:h-[52px] object-contain drop-shadow-[0_6px_12px_rgba(3,71,56,0.16)] select-none"
             />
-            <span className="text-[11px] font-semibold text-[#063A31] leading-tight tracking-[-0.01em] whitespace-nowrap">
+            <span className="text-[10px] min-[390px]:text-[11px] font-semibold text-[#063A31] leading-tight tracking-[-0.01em] whitespace-nowrap">
               {act.label}
             </span>
           </motion.button>

@@ -11,7 +11,7 @@ import {
 } from '../types'
 import { getCurrentPeriodYM, offsetDaysISO } from './format'
 
-export function createSeedData(email = 'kepin@cashly.app', nama = 'Kepin') {
+export function createSeedData(email = 'kevin@rupera.app', nama = 'Kevin') {
   const ym = getCurrentPeriodYM()
 
   const wallets: Wallet[] = [

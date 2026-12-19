@@ -304,7 +304,7 @@ function createEmptyCloudState(): StoredState {
   }
 }
 
-function createInitialState(email = 'kepin@cashly.app', nama = 'Kepin'): StoredState {
+function createInitialState(email = 'kevin@rupera.app', nama = 'Kevin'): StoredState {
   const seed = createSeedData(email, nama)
   return {
     ...seed,

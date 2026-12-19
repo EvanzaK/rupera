@@ -458,8 +458,8 @@ export const ProfilePage: React.FC = () => {
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     setSheetError('')
-    if (newPassword.length < 6) {
-      setSheetError('Password baru minimal 6 karakter.')
+    if (newPassword.length < 8) {
+      setSheetError('Password baru minimal 8 karakter.')
       return
     }
     if (newPassword !== confirmPassword) {
@@ -1706,7 +1706,7 @@ export const ProfilePage: React.FC = () => {
               id="sheet-pw-new"
               type="password"
               required
-              placeholder="Minimal 6 karakter"
+              placeholder="Minimal 8 karakter"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full h-[44px] px-3.5 rounded-xl border border-cashly-border bg-cashly-bg text-sm focus:border-primary-500 focus:bg-white"
@@ -2038,7 +2038,7 @@ export const ProfilePage: React.FC = () => {
           <div className="flex items-center gap-3 p-3 rounded-xl bg-cashly-bg border border-cashly-border">
             <RuperaBrandBadge size="sm" />
             <div>
-              <div className="font-bold text-sm text-primary-900">Rupera. v2.0</div>
+              <div className="font-bold text-sm text-primary-900">Rupera. v3.0</div>
               <div className="text-cashly-muted">Asisten Pencatatan Keuangan Pribadi (PWA)</div>
             </div>
           </div>

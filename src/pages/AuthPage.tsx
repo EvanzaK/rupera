@@ -267,7 +267,7 @@ export const AuthPage: React.FC = () => {
                 {mode === 'local' && (
                   <button
                     type="button"
-                    onClick={() => signIn('kepin@cashly.app', 'preview')}
+                    onClick={() => signIn('kevin@rupera.app', 'preview')}
                     className="w-full h-[42px] rounded-full bg-white/10 hover:bg-white/15 border border-[#A7F3D0]/30 text-[#D1FAE5] font-heading font-semibold text-xs transition-colors"
                   >
                     Buka Mode Lokal (dengan Data Contoh)
@@ -542,7 +542,7 @@ export const AuthPage: React.FC = () => {
                 <div className="mt-6 pt-4 border-t border-[#E4E9E3]">
                   <button
                     type="button"
-                    onClick={() => signIn('kepin@cashly.app', 'preview')}
+                    onClick={() => signIn('kevin@rupera.app', 'preview')}
                     className="w-full min-h-[44px] rounded-[14px] bg-[#E6F4EE] hover:bg-[#D5ECE2] text-[#044E40] font-heading font-semibold text-xs transition-colors"
                   >
                     Buka Mode Lokal (dengan Data Contoh)

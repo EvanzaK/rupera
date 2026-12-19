@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   AlertCircle,
+  Calendar,
   Camera,
   Check,
   ChevronRight,
@@ -195,13 +196,19 @@ const DraftConfirmationCard: React.FC<DraftCardListProps> = ({ messageId, drafts
                 )}
               </div>
 
-              <input
-                aria-label={`Tanggal transaksi ${idx + 1}`}
-                type="date"
-                value={item.tanggal}
-                onChange={(e) => updateItem(idx, { tanggal: e.target.value })}
-                className="min-h-[36px] max-w-full box-border text-xs bg-white px-2 rounded-lg border border-cashly-border text-cashly-ink"
-              />
+              <div className="relative min-w-0 max-w-full overflow-hidden rounded-lg">
+                <input
+                  aria-label={`Tanggal transaksi ${idx + 1}`}
+                  type="date"
+                  value={item.tanggal}
+                  onChange={(e) => updateItem(idx, { tanggal: e.target.value })}
+                  className="date-input-field !h-[36px] pl-2.5 pr-8 text-xs bg-white rounded-lg border border-cashly-border text-cashly-ink"
+                />
+                <Calendar
+                  className="w-3.5 h-3.5 text-cashly-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
