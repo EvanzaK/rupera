@@ -17,10 +17,9 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 
   const rootRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
-  const sunbeamRef = useRef<HTMLDivElement>(null)
   const ribbonRef = useRef<SVGSVGElement>(null)
   const orbRef = useRef<HTMLDivElement>(null)
-  const liquidRef = useRef<HTMLDivElement>(null)
+  const capsuleImgRef = useRef<HTMLImageElement>(null)
   const logoWrapRef = useRef<SVGSVGElement>(null)
   const foldPathRef = useRef<SVGPathElement>(null)
   const legPathRef = useRef<SVGPathElement>(null)
@@ -29,6 +28,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
   const dataReadyRef = useRef(dataReady)
   const exitStartedRef = useRef(false)
   const idleTweenRef = useRef<gsap.core.Tween | null>(null)
+  const ribbonTweenRef = useRef<gsap.core.Tween | null>(null)
   const onCompleteRef = useRef(onComplete)
   const isAuthRef = useRef(isAuthenticated)
 
@@ -61,20 +61,19 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
       if (!dataReadyRef.current && !exitStartedRef.current) {
         setShowSlowHint(true)
       }
-    }, 1350)
+    }, 1450)
 
     const ctx = gsap.context(() => {
       const foldPath = foldPathRef.current
       const legPath = legPathRef.current
       const orb = orbRef.current
-      const liquid = liquidRef.current
+      const capsuleImg = capsuleImgRef.current
       const logoWrap = logoWrapRef.current
       const backdrop = backdropRef.current
-      const sunbeam = sunbeamRef.current
       const ribbon = ribbonRef.current
       const root = rootRef.current
 
-      if (!foldPath || !legPath || !orb || !liquid || !logoWrap || !backdrop || !root) {
+      if (!foldPath || !legPath || !orb || !capsuleImg || !logoWrap || !backdrop || !root) {
         onCompleteRef.current()
         return
       }
@@ -118,31 +117,24 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         scale: 0.88,
         opacity: 0,
       })
-      gsap.set(liquid, {
+      gsap.set(capsuleImg, {
         opacity: 0,
-        y: 26,
+        scale: 0.36,
       })
 
-      // Subtle atmospheric aurora drift
+      // Gentle silk ribbon drift (killed cleanly on exit so it never fights fade-out)
       if (ribbon) {
-        gsap.to(ribbon, {
-          y: -10,
-          x: 6,
+        ribbonTweenRef.current = gsap.to(ribbon, {
+          y: -8,
+          x: 5,
           duration: 3.4,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
         })
       }
-      if (sunbeam) {
-        gsap.fromTo(
-          sunbeam,
-          { opacity: 0.55, scale: 0.96 },
-          { opacity: 0.88, scale: 1.04, duration: 2.6, repeat: -1, yoyo: true, ease: 'sine.inOut' }
-        )
-      }
 
-      // Phase 3: Morph circular glass orb -> Hero 3D Liquid Glass Capsule & dissolve backdrop
+      // Phase 3: Pixel-synced morph from circular glass orb -> exact Hero 3D Liquid Glass Capsule
       triggerExitRef.current = () => {
         if (exitStartedRef.current) return
         exitStartedRef.current = true
@@ -152,14 +144,20 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           idleTweenRef.current.kill()
           idleTweenRef.current = null
         }
+        if (ribbonTweenRef.current) {
+          ribbonTweenRef.current.kill()
+          ribbonTweenRef.current = null
+        }
 
-        const morphDur = 0.52
-        const fadeDur = 0.34
-        const targetWidth = Math.min(336, Math.round(window.innerWidth * 0.86))
-        const targetHeight = Math.round(targetWidth * 0.56)
-        const targetY = isAuthRef.current
-          ? -Math.min(138, Math.round(window.innerHeight * 0.165))
-          : -Math.min(54, Math.round(window.innerHeight * 0.065))
+        const morphDur = 0.56
+        const handoffDur = 0.28
+
+        // Measure the exact live Hero Capsule position on screen for 1:1 sub-pixel alignment
+        const heroEl = isAuthRef.current
+          ? document.querySelector<HTMLElement>('[data-rupera-hero-capsule="true"]')
+          : null
+        const heroRect = heroEl?.getBoundingClientRect()
+        const hasValidHero = Boolean(heroRect && heroRect.width > 120 && heroRect.height > 80)
 
         const exitTl = gsap.timeline({
           onComplete: () => {
@@ -167,27 +165,47 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           },
         })
 
-        // Fade out R emblem inside orb while orb expands into the wide liquid glass capsule
+        // Fade out the R emblem smoothly as the orb begins expanding
         exitTl.to(
           logoWrap,
           {
             opacity: 0,
-            scale: 1.14,
-            duration: morphDur * 0.65,
+            scale: 1.08,
+            duration: morphDur * 0.48,
             ease: 'power2.out',
           },
           0
         )
 
-        if (isAuthRef.current) {
-          // Authenticated user: morph orb upward into the Hero Liquid Glass Capsule position
+        if (hasValidHero && heroRect) {
+          const vpCenterX = window.innerWidth / 2
+          const vpCenterY = window.innerHeight / 2
+          const targetDx = heroRect.left + heroRect.width / 2 - vpCenterX
+          const targetDy = heroRect.top + heroRect.height / 2 - vpCenterY
+          // Visible glass cloud inside 3d-liquid-glass-capsule.png sits at y=6.6%..80.8% (center -6.3% above rect midpoint)
+          const visibleCloudDy = targetDy - heroRect.height * 0.063
+          const visibleCloudW = heroRect.width * 0.86
+          const visibleCloudH = heroRect.height * 0.70
+
+          // Size the transition capsule image to the exact live Hero Capsule box
+          gsap.set(capsuleImg, {
+            width: heroRect.width,
+            height: heroRect.height,
+            x: 0,
+            y: 0,
+            scale: 118 / visibleCloudW,
+            opacity: 0,
+          })
+
+          // Circular glass orb glides to the visible cloud center and softens into the real 3D capsule
           exitTl.to(
             orb,
             {
-              width: targetWidth,
-              height: targetHeight,
+              x: targetDx,
+              y: visibleCloudDy,
+              width: visibleCloudW,
+              height: visibleCloudH,
               borderRadius: '48% / 46%',
-              y: targetY,
               scale: 1,
               duration: morphDur,
               ease: 'power3.inOut',
@@ -195,55 +213,83 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
             0
           )
           exitTl.to(
-            liquid,
-            {
-              opacity: 0.92,
-              y: 0,
-              duration: morphDur * 0.85,
-              ease: 'power2.out',
-            },
-            morphDur * 0.1
-          )
-        } else {
-          // Unauthenticated user going to Onboarding/Login: clean calm lift & gentle zoom bloom
-          exitTl.to(
             orb,
             {
-              scale: 1.18,
-              y: targetY,
               opacity: 0,
+              duration: morphDur * 0.52,
+              ease: 'power2.inOut',
+            },
+            morphDur * 0.16
+          )
+
+          // Exact 3D Liquid Glass Capsule PNG expands & lands pixel-for-pixel on top of LiquidGlassSaldoOrb
+          exitTl.to(
+            capsuleImg,
+            {
+              x: targetDx,
+              y: targetDy,
+              scale: 1,
               duration: morphDur,
               ease: 'power3.inOut',
             },
             0
           )
+          exitTl.to(
+            capsuleImg,
+            {
+              opacity: 1,
+              duration: morphDur * 0.45,
+              ease: 'power2.out',
+            },
+            morphDur * 0.08
+          )
+
+          // Dissolve splash background smoothly as the capsule arrives in place
+          exitTl.call(() => setInteractivePassThrough(true), undefined, morphDur * 0.42)
+          exitTl.to(
+            [backdrop, ribbon].filter(Boolean),
+            {
+              opacity: 0,
+              duration: 0.36,
+              ease: 'power2.out',
+            },
+            morphDur * 0.34
+          )
+
+          // Seamless pixel-locked handoff from transition capsule to live Dashboard Hero Capsule
+          exitTl.to(
+            capsuleImg,
+            {
+              opacity: 0,
+              duration: handoffDur,
+              ease: 'power2.out',
+            },
+            morphDur * 0.86
+          )
+        } else {
+          // Onboarding / Login / Non-dashboard landing: calm lift & dissolve without shape jump
+          exitTl.to(
+            orb,
+            {
+              scale: 1.12,
+              y: -36,
+              opacity: 0,
+              duration: morphDur * 0.85,
+              ease: 'power3.inOut',
+            },
+            0
+          )
+          exitTl.call(() => setInteractivePassThrough(true), undefined, morphDur * 0.35)
+          exitTl.to(
+            [backdrop, ribbon].filter(Boolean),
+            {
+              opacity: 0,
+              duration: 0.36,
+              ease: 'power2.out',
+            },
+            morphDur * 0.28
+          )
         }
-
-        // Allow taps immediately once the backdrop begins dissolving
-        exitTl.call(() => setInteractivePassThrough(true), undefined, morphDur * 0.35)
-
-        // Dissolve atmospheric deep-emerald backdrop to reveal live Dashboard / Onboarding underneath
-        exitTl.to(
-          [backdrop, ribbon, sunbeam].filter(Boolean),
-          {
-            opacity: 0,
-            duration: fadeDur + 0.14,
-            ease: 'power2.out',
-          },
-          morphDur * 0.32
-        )
-
-        // Crossfade the morphed glass capsule cleanly into the real LiquidGlassSaldoOrb
-        exitTl.to(
-          orb,
-          {
-            opacity: 0,
-            scale: 1.03,
-            duration: fadeDur,
-            ease: 'power2.out',
-          },
-          morphDur * 0.72
-        )
       }
 
       // Phase 1: Entrance + SVG Draw-On Choreography (~1.95s consistent on every app launch)
@@ -321,6 +367,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         idleTweenRef.current.kill()
         idleTweenRef.current = null
       }
+      if (ribbonTweenRef.current) {
+        ribbonTweenRef.current.kill()
+        ribbonTweenRef.current = null
+      }
       ctx.revert()
     }
   }, [])
@@ -335,29 +385,18 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         interactivePassThrough ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
-      {/* Atmospheric Deep Emerald Background Gradient (matching Rupera-C.mp4) */}
+      {/* Clean Deep Emerald Atmospheric Background (zero top-right white flash) */}
       <div
         ref={backdropRef}
         aria-hidden="true"
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(115% 80% at 88% 4%, rgba(56, 178, 148, 0.42) 0%, rgba(16, 108, 89, 0.22) 38%, rgba(2, 41, 35, 0) 70%), linear-gradient(168deg, #022621 0%, #04463B 34%, #1A7A69 66%, #063D34 100%)',
+            'linear-gradient(168deg, #022621 0%, #04463B 36%, #146E5E 68%, #063D34 100%)',
         }}
       />
 
-      {/* Soft diagonal sunlit ray from upper-right */}
-      <div
-        ref={sunbeamRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 w-[380px] h-[380px] rounded-full blur-2xl"
-        style={{
-          background:
-            'radial-gradient(circle at 65% 28%, rgba(185, 255, 232, 0.42) 0%, rgba(74, 212, 174, 0.16) 42%, transparent 72%)',
-        }}
-      />
-
-      {/* Flowing translucent emerald glass ribbon (matching Rupera-C.mp4 diagonal silk wave) */}
+      {/* Flowing translucent emerald silk ribbon */}
       <svg
         ref={ribbonRef}
         aria-hidden="true"
@@ -367,14 +406,14 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
       >
         <defs>
           <linearGradient id="ruperaSplashRibbonFill" x1="0.1" y1="0.15" x2="0.9" y2="0.88">
-            <stop offset="0%" stopColor="#9FE9D7" stopOpacity="0.24" />
-            <stop offset="48%" stopColor="#34D399" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#043A31" stopOpacity="0.06" />
+            <stop offset="0%" stopColor="#9FE9D7" stopOpacity="0.20" />
+            <stop offset="48%" stopColor="#34D399" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#043A31" stopOpacity="0.05" />
           </linearGradient>
           <linearGradient id="ruperaSplashRibbonEdge" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#E6FFF5" stopOpacity="0.52" />
-            <stop offset="55%" stopColor="#A7F3D0" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#E6FFF5" stopOpacity="0.08" />
+            <stop offset="0%" stopColor="#E6FFF5" stopOpacity="0.42" />
+            <stop offset="55%" stopColor="#A7F3D0" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#E6FFF5" stopOpacity="0.06" />
           </linearGradient>
         </defs>
         <path
@@ -385,21 +424,31 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           d="M -32 130 C 54 294, 134 324, 272 342 C 358 354, 405 398, 434 456"
           fill="none"
           stroke="url(#ruperaSplashRibbonEdge)"
-          strokeWidth="1.5"
+          strokeWidth="1.4"
         />
         <path
           d="M 220 486 C 266 566, 294 680, 396 786"
           fill="none"
           stroke="url(#ruperaSplashRibbonEdge)"
-          strokeWidth="1.2"
-          strokeOpacity="0.65"
+          strokeWidth="1.1"
+          strokeOpacity="0.55"
         />
       </svg>
 
-      {/* Center 3D Liquid Glass Orb that morphs upward into the Hero Capsule */}
+      {/* Preloaded Real 3D Liquid Glass Capsule Asset for 1:1 shape-matched handoff */}
+      <img
+        ref={capsuleImgRef}
+        src="/v3/3d-liquid-glass-capsule.png"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="pointer-events-none absolute z-10 object-fill drop-shadow-[0_14px_24px_rgba(2,59,49,0.2)]"
+      />
+
+      {/* Center 3D Liquid Glass Orb that blooms smoothly into the exact Hero Capsule */}
       <div
         ref={orbRef}
-        className="relative z-10 w-[118px] h-[118px] rounded-full flex items-center justify-center overflow-hidden"
+        className="relative z-20 w-[118px] h-[118px] rounded-full flex items-center justify-center overflow-hidden"
         style={{
           background:
             'radial-gradient(125% 125% at 30% 22%, rgba(255, 255, 255, 0.36) 0%, rgba(167, 243, 208, 0.16) 46%, rgba(3, 78, 64, 0.32) 100%)',
@@ -419,31 +468,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
               'linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%)',
           }}
         />
-
-        {/* Inner Rising Emerald Liquid Wave (blooms during morph into Hero Capsule) */}
-        <div
-          ref={liquidRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%]"
-        >
-          <svg
-            viewBox="0 0 320 90"
-            preserveAspectRatio="none"
-            className="w-full h-full"
-          >
-            <defs>
-              <linearGradient id="ruperaSplashLiquid" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#34D399" stopOpacity="0.62" />
-                <stop offset="55%" stopColor="#059669" stopOpacity="0.78" />
-                <stop offset="100%" stopColor="#047857" stopOpacity="0.88" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 32 C 74 52, 162 6, 248 24 C 282 31, 304 20, 320 14 L 320 90 L 0 90 Z"
-              fill="url(#ruperaSplashLiquid)"
-            />
-          </svg>
-        </div>
 
         {/* Official Rupera R SVG with GSAP Stroke Draw-On */}
         <svg
@@ -483,7 +507,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 
       {/* Subtle caption ONLY shown on genuinely slow network connections */}
       {showSlowHint && (
-        <span className="absolute bottom-[calc(3.25rem+env(safe-area-inset-bottom,0px))] z-10 text-xs font-medium tracking-wide text-[#D1FAE5]/85 animate-pulse">
+        <span className="absolute bottom-[calc(3.25rem+env(safe-area-inset-bottom,0px))] z-20 text-xs font-medium tracking-wide text-[#D1FAE5]/85 animate-pulse">
           Menyiapkan data Rupera...
         </span>
       )}

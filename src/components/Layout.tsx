@@ -129,17 +129,6 @@ export const Layout: React.FC = () => {
           isAiPage && keyboardOpen ? 'min-h-[var(--vvh,100dvh)] pb-2' : 'min-h-[100dvh] safe-pb-main'
         } ${isDashboard ? 'v3-bg-beranda' : 'v3-bg-subpage'}`}
       >
-        {/* Subtle GPU-composited breathing glow behind upper-right celah awan */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-12 -right-10 w-64 h-64 rounded-full v3-cloud-breath"
-          style={{
-            background: isDashboard
-              ? 'radial-gradient(circle, rgba(167,243,208,0.42) 0%, rgba(16,185,129,0.12) 45%, transparent 72%)'
-              : 'radial-gradient(circle, rgba(167,243,208,0.26) 0%, rgba(16,185,129,0.06) 45%, transparent 72%)',
-          }}
-        />
-
         {/* v3 Transparent Deep-Emerald Top App Bar */}
         <header className="relative z-30 px-4 pb-2 safe-pt-header flex items-center justify-between">
           <NavLink

@@ -60,6 +60,7 @@ export const LiquidGlassSaldoOrb: React.FC<LiquidGlassSaldoOrbProps> = ({
     >
       {/* Main 3D Liquid Glass Capsule — aspect matches 1068x655 asset so content + orb + surplus sit cleanly inside */}
       <motion.div
+        data-rupera-hero-capsule="true"
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
